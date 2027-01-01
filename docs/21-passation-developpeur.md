@@ -122,8 +122,12 @@ Ordre à suivre, sans sauter d'étape :
    fermer la session root.
 5. Saisir les secrets (doc 18 §3, doc 19 §2) ; construire l'image
    (`docker compose … build`) et vérifier qu'elle passe avec Next 15.
-6. Démarrer **uniquement avec l'accord du propriétaire**, puis `sudo bash
-   infra/preview/server/setup-ops.sh` et `sh infra/preview/verify.sh`.
+6. Démarrer **uniquement avec l'accord du propriétaire**, puis
+   `sh infra/preview/verify.sh`.
+7. Sauvegardes et surveillance : **seulement une fois la Storage Box achetée (accord du
+   propriétaire) et `/etc/ycom-backup/backup.env` complété** (doc 19 §5), lancer
+   `sudo bash infra/preview/server/setup-ops.sh`. Ce script active aussitôt les tâches
+   de sauvegarde et de test de restauration : lancé avant, elles échoueraient chaque nuit.
 
 ## 7. Ce qui reste à faire
 
