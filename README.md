@@ -1,5 +1,7 @@
 # Y-COM
 
+> **Vous reprenez le projet ? Commencez par [docs/21-passation-developpeur.md](docs/21-passation-developpeur.md)** : état actuel, accès, démarrage local, règles du propriétaire et travail restant. Le chapitre « Statut » plus bas est ancien.
+
 > Nom commercial : **Y-COM** (anciennement YamaCommerce AI). Les noms techniques — paquets `@yamacommerce/*`, domaine `yamacommerce.ai`, rôles PostgreSQL — restent inchangés pour ne casser ni les déploiements ni les adresses existantes.
 
 Plateforme SaaS multi-entreprises et **multi-secteurs** (e-commerce, mode, restauration, immobilier, voyage, automobile, hôtellerie, services, éducation, livraison — et au-delà, voir [doc 11](docs/11-secteurs-et-modules.md)) permettant à chaque entrepreneur de choisir son secteur, ses modules, son template et de publier son site professionnel au Sénégal.
