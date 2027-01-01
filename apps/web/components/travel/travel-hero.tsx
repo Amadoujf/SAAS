@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { HeroSlide } from "@/lib/storefront/home-content";
 import { Controls, Picture, Segments, useCarousel, useSwipe } from "@/components/store/hero-carousel";
+import { HeroOrb } from "@/components/fx/hero-orb";
 
 export interface SlideTrip {
   slug: string;
@@ -86,6 +87,7 @@ export function TravelHero({ slides, autoplaySeconds, trips, countries, months }
   const swipe = useSwipe((d) => c.go(c.index + d));
   return (
     <section
+      data-fx-hero
       aria-roledescription="carrousel"
       aria-label="À la une"
       className="relative"
@@ -98,6 +100,7 @@ export function TravelHero({ slides, autoplaySeconds, trips, countries, months }
         if (e.key === "ArrowLeft") c.go(c.index - 1);
       }}
     >
+      <HeroOrb className="left-[-12%] top-[-14%] h-[85%] w-[90%] sm:w-[60%] lg:w-[46%]" />
       <div className="relative h-[calc(100svh-73px)] max-h-[880px] min-h-[580px] overflow-hidden bg-[var(--color-primary)] text-white" {...swipe}>
         {slides.map((s, i) => {
           const active = i === c.index;

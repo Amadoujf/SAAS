@@ -8,6 +8,7 @@ import { StoreFooter } from "./store-footer";
 import { LazyCartDrawer } from "./lazy-cart-drawer";
 import { templateFontVariables } from "@/lib/storefront/template-fonts";
 import { DemoBanner } from "@/components/demo/demo-banner";
+import { FxScope } from "@/components/fx/fx-scope";
 
 /** Coque des pages commerce d'une boutique : TOUTES les couleurs, polices et rayons
  *  viennent des design tokens de l'entreprise (template + personnalisation). Rien de
@@ -17,6 +18,7 @@ export function StoreShell({ store, children, preview = false }: { store: StoreC
     // `data-frame` : les cartes produits et sections s'accordent au cadre du site
     // (variantes Tailwind `group-data-[frame=…]/frame:`).
     <div data-frame={store.layout} style={designTokensToStyle(store.tokens)} className={`group/frame ${templateFontVariables} flex min-h-screen flex-col bg-[var(--color-background)] font-[family-name:var(--font-body)] text-[var(--color-text-primary)]`}>
+      <FxScope level={store.tokens.animation.level} mobile={store.tokens.animation.mobile}>
       <StoreCartProvider preview={preview}>
         <a href="#contenu-boutique" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">Aller au contenu</a>
         {store.demoData && <DemoBanner kind="boutique" />}
@@ -30,6 +32,7 @@ export function StoreShell({ store, children, preview = false }: { store: StoreC
         <StoreFooter tenantName={store.tenantName} layout={store.layout} categories={store.categories} />
         <LazyCartDrawer />
       </StoreCartProvider>
+      </FxScope>
     </div>
   );
 }

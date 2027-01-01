@@ -6,6 +6,7 @@ import { templateFontVariables } from "@/lib/storefront/template-fonts";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { EducationHeader } from "./education-header";
 import { LegalLinks } from "@/components/legal/legal-links";
+import { FxScope } from "@/components/fx/fx-scope";
 
 /** Lignes et marge rouge du cahier (élément signature du template « Préau »). */
 export const NOTEBOOK: CSSProperties = {
@@ -19,6 +20,7 @@ export function EducationShell({ school, children }: { school: EducationContext;
   const whatsapp = contact.whatsapp?.replace(/[^\d]/g, "");
   return (
     <div style={designTokensToStyle(school.tokens)} className={`${templateFontVariables} flex min-h-screen flex-col bg-[var(--color-background)] font-[family-name:var(--font-body)] text-[var(--color-text-primary)]`}>
+      <FxScope level={school.tokens.animation.level} mobile={school.tokens.animation.mobile}>
       <a href="#contenu-ecole" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">Aller au contenu</a>
       {school.demoData && <DemoBanner kind="ecole" />}
       {school.content.announcement && (
@@ -49,6 +51,7 @@ export function EducationShell({ school, children }: { school: EducationContext;
         <p className="border-t border-white/10 px-5 py-4 text-center text-xs text-white/45">Site propulsé par Y-COM</p>
         <div className="mx-auto max-w-[var(--content-max-width,1240px)] px-5 sm:px-8 pb-8"><LegalLinks /></div>
       </footer>
+      </FxScope>
     </div>
   );
 }

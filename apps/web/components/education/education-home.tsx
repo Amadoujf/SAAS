@@ -4,6 +4,7 @@ import { loadPrograms } from "@/lib/education/education-data";
 import { CATEGORY_LABELS } from "@/lib/education/labels";
 import { EducationShell, NOTEBOOK } from "./education-shell";
 import { EducationEssentials } from "./education-essentials";
+import { HeroOrb } from "@/components/fx/hero-orb";
 
 const isDefaultHero = (s: EducationContext["content"]["hero"]["slides"][number] | undefined) => !s || (s.id === "accueil" && s.ctaHref === "/catalogue");
 
@@ -18,7 +19,8 @@ export async function EducationHome({ school }: { school: EducationContext }) {
   const domains = [...new Set(programs.map((p) => CATEGORY_LABELS[p.category] ?? p.category))];
   return (
     <EducationShell school={school}>
-      <section className="mx-auto grid max-w-[var(--content-max-width,1240px)] items-center gap-10 px-4 pt-10 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pt-16">
+      <section data-fx-hero className="relative mx-auto grid max-w-[var(--content-max-width,1240px)] items-center gap-10 px-4 pt-10 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pt-16">
+        <HeroOrb className="right-[-10%] top-[-6%] h-[95%] w-[95%] lg:w-[55%]" />
         <div className="relative rounded-[var(--radius-lg)] bg-[var(--color-surface)] py-8 pl-[76px] pr-6 ring-1 ring-[var(--color-border)] sm:py-10" style={NOTEBOOK}>
           <p className="text-[13px] font-semibold uppercase leading-[32px] tracking-[0.16em] text-[var(--color-secondary)]">{(custom && slide?.eyebrow) || (school.rules.academicYear ? `Année ${school.rules.academicYear}` : "Établissement privé")}</p>
           <h1 className="break-words font-[family-name:var(--font-heading)] text-[44px] font-semibold leading-[64px] tracking-[-0.02em] sm:text-[60px]">

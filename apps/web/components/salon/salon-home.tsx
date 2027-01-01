@@ -5,6 +5,7 @@ import { WEEKDAYS, WEEK_ORDER, dayIn, durationLabel, minuteLabel, priceLabel, ti
 import { utcToLocal } from "@yamacommerce/database";
 import { Reveal } from "@/components/store/reveal";
 import { SalonShell } from "./salon-shell";
+import { HeroOrb } from "@/components/fx/hero-orb";
 
 const TEAM_COLS: Record<number, string> = { 1: "lg:grid-cols-3", 2: "lg:grid-cols-3", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5" };
 
@@ -87,7 +88,8 @@ export async function SalonHome({ salon }: { salon: SalonContext }) {
 
   return (
     <SalonShell salon={salon}>
-      <section className="mx-auto grid max-w-[var(--content-max-width,1280px)] items-center gap-10 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-24 lg:pt-16">
+      <section data-fx-hero className="relative mx-auto grid max-w-[var(--content-max-width,1280px)] items-center gap-10 px-5 pb-16 pt-10 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-24 lg:pt-16">
+        <HeroOrb className="right-[-10%] top-[-6%] h-[95%] w-[95%] lg:w-[55%]" />
         <div>
           <p className="text-[12px] font-semibold uppercase tracking-[0.28em] text-[var(--color-accent-secondary)]">{(custom && slide?.eyebrow) || categories.slice(0, 3).join(" · ") || "Salon"}</p>
           <h1 className="mt-5 font-[family-name:var(--font-heading)] text-[52px] leading-[0.95] tracking-[-0.02em] sm:text-[84px]">

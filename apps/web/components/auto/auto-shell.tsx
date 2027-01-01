@@ -7,6 +7,7 @@ import { templateFontVariables } from "@/lib/storefront/template-fonts";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { AutoHeader } from "./auto-header";
 import { LegalLinks } from "@/components/legal/legal-links";
+import { FxScope } from "@/components/fx/fx-scope";
 
 /** Coque du site d'une concession : SON template et SA personnalisation. */
 export function AutoShell({ auto, children }: { auto: AutoContext; children: ReactNode }) {
@@ -14,6 +15,7 @@ export function AutoShell({ auto, children }: { auto: AutoContext; children: Rea
   const whatsapp = contact.whatsapp?.replace(/[^\d]/g, "");
   return (
     <div style={designTokensToStyle(auto.tokens)} className={`${templateFontVariables} flex min-h-screen flex-col bg-[var(--color-background)] font-[family-name:var(--font-body)] text-[var(--color-text-primary)]`}>
+      <FxScope level={auto.tokens.animation.level} mobile={auto.tokens.animation.mobile}>
       <a href="#contenu-auto" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">Aller au contenu</a>
       {auto.demoData && <DemoBanner kind="auto" />}
       {auto.content.announcement && (
@@ -51,6 +53,7 @@ export function AutoShell({ auto, children }: { auto: AutoContext; children: Rea
         <p className="border-t border-white/10 px-5 py-4 text-center text-xs text-white/45">Site propulsé par Y-COM</p>
         <div className="mx-auto max-w-[var(--content-max-width,1320px)] px-5 sm:px-8 pb-8"><LegalLinks /></div>
       </footer>
+      </FxScope>
     </div>
   );
 }

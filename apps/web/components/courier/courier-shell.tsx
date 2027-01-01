@@ -6,6 +6,7 @@ import { templateFontVariables } from "@/lib/storefront/template-fonts";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { CourierHeader } from "./courier-header";
 import { LegalLinks } from "@/components/legal/legal-links";
+import { FxScope } from "@/components/fx/fx-scope";
 
 /** Tracé pointillé du trajet (élément signature du template « Trajet ») : la ligne s'étire,
  *  les repères de retrait et de remise restent ronds quelle que soit la largeur. */
@@ -27,6 +28,7 @@ export function CourierShell({ company, children }: { company: CourierContext; c
   const whatsapp = contact.whatsapp?.replace(/[^\d]/g, "");
   return (
     <div style={designTokensToStyle(company.tokens)} className={`${templateFontVariables} flex min-h-screen flex-col bg-[var(--color-background)] font-[family-name:var(--font-body)] text-[var(--color-text-primary)]`}>
+      <FxScope level={company.tokens.animation.level} mobile={company.tokens.animation.mobile}>
       <a href="#contenu-livraison" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">Aller au contenu</a>
       {company.demoData && <DemoBanner kind="livraison" />}
       {company.content.announcement && (
@@ -59,6 +61,7 @@ export function CourierShell({ company, children }: { company: CourierContext; c
         <p className="border-t border-white/10 px-5 py-4 text-center text-xs text-white/45">Site propulsé par Y-COM</p>
         <div className="mx-auto max-w-[var(--content-max-width,1240px)] px-5 sm:px-8 pb-8"><LegalLinks /></div>
       </footer>
+      </FxScope>
     </div>
   );
 }

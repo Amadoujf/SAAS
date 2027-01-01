@@ -6,6 +6,7 @@ import { templateFontVariables } from "@/lib/storefront/template-fonts";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { TravelHeader } from "./travel-header";
 import { LegalLinks } from "@/components/legal/legal-links";
+import { FxScope } from "@/components/fx/fx-scope";
 
 /** Coque du site d'une agence de voyage : couleurs, polices et rayons de SON template et
  *  de SA personnalisation. Rien de l'identité Y-COM, hormis la mention en pied de page. */
@@ -14,6 +15,7 @@ export function TravelShell({ travel, children }: { travel: TravelContext; child
   const whatsapp = contact.whatsapp?.replace(/[^\d]/g, "");
   return (
     <div style={designTokensToStyle(travel.tokens)} className={`${templateFontVariables} flex min-h-screen flex-col bg-[var(--color-background)] font-[family-name:var(--font-body)] text-[var(--color-text-primary)]`}>
+      <FxScope level={travel.tokens.animation.level} mobile={travel.tokens.animation.mobile}>
       <a href="#contenu-agence" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">Aller au contenu</a>
       {travel.demoData && <DemoBanner kind="voyage" />}
       {travel.content.announcement && (
@@ -47,6 +49,7 @@ export function TravelShell({ travel, children }: { travel: TravelContext; child
         <p className="border-t border-white/10 px-5 py-4 text-center text-xs text-white/50">Site propulsé par Y-COM</p>
         <div className="mx-auto max-w-[var(--content-max-width,1320px)] px-5 sm:px-8 pb-8"><LegalLinks /></div>
       </footer>
+      </FxScope>
     </div>
   );
 }

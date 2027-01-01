@@ -6,6 +6,7 @@ import { Reveal } from "@/components/store/reveal";
 import { RestaurantShell } from "./restaurant-shell";
 import { ServicePill } from "./service-pill";
 import { RestaurantEssentials } from "./restaurant-essentials";
+import { HeroOrb } from "@/components/fx/hero-orb";
 
 const isDefaultHero = (s: RestaurantContext["content"]["hero"]["slides"][number] | undefined) => !s || (s.id === "accueil" && s.ctaHref === "/catalogue");
 
@@ -21,7 +22,8 @@ export async function RestaurantHome({ restaurant }: { restaurant: RestaurantCon
   const heroMobile = (custom && slide?.mobileImageUrl) || null;
   return (
     <RestaurantShell restaurant={restaurant} open={service.open}>
-      <section className="relative overflow-hidden bg-[var(--color-primary)] text-white">
+      <section data-fx-hero className="relative overflow-hidden bg-[var(--color-primary)] text-white">
+        <HeroOrb className="fx-orb-screen left-[-12%] top-[-14%] h-[85%] w-[90%] sm:w-[60%] lg:w-[46%]" />
         <div className="mx-auto grid max-w-[var(--content-max-width,1240px)] lg:grid-cols-[1.05fr_1fr]">
           <div className="relative z-10 px-4 pb-12 pt-10 sm:px-8 lg:py-24">
             <ServicePill service={service} dark />

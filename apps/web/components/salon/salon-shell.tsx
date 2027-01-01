@@ -6,6 +6,7 @@ import { templateFontVariables } from "@/lib/storefront/template-fonts";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { SalonHeader } from "./salon-header";
 import { LegalLinks } from "@/components/legal/legal-links";
+import { FxScope } from "@/components/fx/fx-scope";
 
 /** Coque du site d'un salon : couleurs, polices et rayons de SON template et de SA
  *  personnalisation. Rien de l'identité Y-COM, hormis la mention en pied de page. */
@@ -14,6 +15,7 @@ export function SalonShell({ salon, children, bookingBar = true }: { salon: Salo
   const whatsapp = contact.whatsapp?.replace(/[^\d]/g, "");
   return (
     <div style={designTokensToStyle(salon.tokens)} className={`${templateFontVariables} flex min-h-screen flex-col bg-[var(--color-background)] font-[family-name:var(--font-body)] text-[var(--color-text-primary)]`}>
+      <FxScope level={salon.tokens.animation.level} mobile={salon.tokens.animation.mobile}>
       <a href="#contenu-salon" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">Aller au contenu</a>
       {salon.demoData && <DemoBanner kind="salon" />}
       {salon.content.announcement && (
@@ -52,6 +54,7 @@ export function SalonShell({ salon, children, bookingBar = true }: { salon: Salo
           <Link href="/reserver" className="flex h-12 items-center justify-center rounded-[var(--radius-full)] bg-[var(--color-accent-primary)] text-[15px] font-semibold text-white">Prendre rendez-vous</Link>
         </div>
       )}
+      </FxScope>
     </div>
   );
 }

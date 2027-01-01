@@ -3,6 +3,7 @@ import { loadZones } from "@/lib/courier/courier-data";
 import { CourierShell, RouteLine } from "./courier-shell";
 import { CourierEssentials } from "./courier-essentials";
 import { QuoteWidget } from "./quote-widget";
+import { HeroOrb } from "@/components/fx/hero-orb";
 
 const isDefaultHero = (s: CourierContext["content"]["hero"]["slides"][number] | undefined) => !s || (s.id === "accueil" && s.ctaHref === "/catalogue");
 
@@ -14,7 +15,7 @@ export async function CourierHome({ company }: { company: CourierContext }) {
   const img = custom ? slide?.imageUrl : null;
   return (
     <CourierShell company={company}>
-      <section className="relative overflow-hidden bg-[var(--color-primary)] text-white">
+      <section data-fx-hero className="relative overflow-hidden bg-[var(--color-primary)] text-white">
         {img && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -22,6 +23,7 @@ export async function CourierHome({ company }: { company: CourierContext }) {
             {slide?.demo && <span className="absolute right-3 top-3 rounded bg-black/55 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white">Visuel de démonstration</span>}
           </>
         )}
+        <HeroOrb className="fx-orb-screen right-[-8%] top-[-6%] h-[100%] w-[90%] lg:w-[55%]" />
         <div className="relative mx-auto grid max-w-[var(--content-max-width,1240px)] items-center gap-10 px-4 py-12 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:py-20">
           <div>
             <p className="text-[13px] font-bold uppercase tracking-[0.18em] text-[var(--color-accent-primary)]">{(custom && slide?.eyebrow) || company.contact.address || "Livraison et coursiers"}</p>

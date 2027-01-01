@@ -6,6 +6,7 @@ import { templateFontVariables } from "@/lib/storefront/template-fonts";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { HotelHeader } from "./hotel-header";
 import { LegalLinks } from "@/components/legal/legal-links";
+import { FxScope } from "@/components/fx/fx-scope";
 
 /** Coque du site d'un établissement : SON template et SA personnalisation. */
 export function HotelShell({ hotel, children }: { hotel: HotelContext; children: ReactNode }) {
@@ -13,6 +14,7 @@ export function HotelShell({ hotel, children }: { hotel: HotelContext; children:
   const whatsapp = contact.whatsapp?.replace(/[^\d]/g, "");
   return (
     <div style={designTokensToStyle(hotel.tokens)} className={`${templateFontVariables} flex min-h-screen flex-col bg-[var(--color-background)] font-[family-name:var(--font-body)] text-[var(--color-text-primary)]`}>
+      <FxScope level={hotel.tokens.animation.level} mobile={hotel.tokens.animation.mobile}>
       <a href="#contenu-hotel" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">Aller au contenu</a>
       {hotel.demoData && <DemoBanner kind="hotel" />}
       {hotel.content.announcement && (
@@ -43,6 +45,7 @@ export function HotelShell({ hotel, children }: { hotel: HotelContext; children:
         <p className="border-t border-white/10 px-5 py-4 text-center text-xs text-white/45">Site propulsé par Y-COM</p>
         <div className="mx-auto max-w-[var(--content-max-width,1320px)] px-5 sm:px-8 pb-8"><LegalLinks /></div>
       </footer>
+      </FxScope>
     </div>
   );
 }

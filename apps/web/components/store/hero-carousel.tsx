@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HeroSlide } from "@/lib/storefront/home-content";
 import { QuickViewButton } from "./quick-view";
+import { HeroOrb } from "@/components/fx/hero-orb";
 
 /** Produit mis en scène par une diapositive (résolu côté serveur). */
 export interface SlideProduct { slug: string; name: string; price: number; category: string | null }
@@ -128,6 +129,7 @@ export function MarketHero({ slides, autoplaySeconds, products }: { slides: Hero
   const withImages = slides.every((s) => s.imageUrl);
   return (
     <section
+      data-fx-hero
       aria-roledescription="carrousel"
       aria-label="À la une"
       className="relative bg-[var(--color-surface)]"
@@ -137,6 +139,7 @@ export function MarketHero({ slides, autoplaySeconds, products }: { slides: Hero
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) c.setFocused(false); }}
       onKeyDown={(e) => { if (e.key === "ArrowRight") c.go(c.index + 1); if (e.key === "ArrowLeft") c.go(c.index - 1); }}
     >
+      <HeroOrb className="left-[-12%] top-[-14%] h-[85%] w-[90%] sm:w-[60%] lg:w-[46%]" />
       <div className="relative h-[600px] overflow-hidden sm:h-[540px] lg:h-[600px]" {...swipe}>
         {slides.map((s, i) => {
           const product = s.productId ? products[s.productId] : undefined;
@@ -212,15 +215,17 @@ export function EditorialHero({ slides, autoplaySeconds, tenantName, sideImage, 
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
     <section
+      data-fx-hero
       aria-roledescription="carrousel"
       aria-label="À la une"
-      className="mx-auto max-w-[var(--content-max-width,1400px)] px-4 pt-6 sm:px-6"
+      className="relative mx-auto max-w-[var(--content-max-width,1400px)] px-4 pt-6 sm:px-6"
       onMouseEnter={() => c.setHovered(true)}
       onMouseLeave={() => c.setHovered(false)}
       onFocus={() => c.setFocused(true)}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) c.setFocused(false); }}
       onKeyDown={(e) => { if (e.key === "ArrowRight") c.go(c.index + 1); if (e.key === "ArrowLeft") c.go(c.index - 1); }}
     >
+      <HeroOrb className="left-[-12%] top-[-14%] h-[85%] w-[90%] sm:w-[60%] lg:w-[46%]" />
       {/* Taille ajustée à la longueur du nom : il tient toujours sur une ligne, sans coupure. */}
       <p aria-hidden="true" style={{ ["--name-fit" as string]: `${(88 / (Math.max(tenantName.length, 6) * 0.63)).toFixed(2)}vw` }}
         className="select-none overflow-x-clip whitespace-nowrap pt-[0.1em] font-[family-name:var(--font-heading)] text-[min(16vw,var(--name-fit))] font-medium uppercase leading-[0.82] tracking-[-0.02em] lg:text-[min(clamp(96px,11.5vw,168px),var(--name-fit))]">

@@ -206,3 +206,66 @@ body {
 @media (prefers-reduced-motion: reduce) {
   :is(.ycc-kenburns, .ycc-word, .ycc-fade, .ycc-float, .ycc-shadow, .ycc-wipe, .ycc-marquee-track, .ycc-reveal, .ycc-drift, .ycc-parallax) { animation: none !important; }
 }
+
+/* ------------------------------------------------------------------------------------
+ * Couche « futuriste » des sites d'entreprise (components/fx). Active seulement quand
+ * le niveau d'animation du site l'autorise (`data-fx="on"`, jamais en mouvement réduit).
+ * ---------------------------------------------------------------------------------- */
+.fx-orb { position: absolute; z-index: 0; }
+/* Fond sombre : fondu « écran », les zones sombres de l'objet deviennent transparentes. */
+.fx-orb-screen { mix-blend-mode: screen; }
+.fx-orb canvas { display: block; }
+.fx-orb-fallback {
+  position: absolute; inset: 18%; border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--color-accent-secondary, #6aa0ff) 85%, white), var(--color-accent-primary, #f08a3c) 55%, transparent 72%);
+  filter: blur(18px); opacity: 0.75;
+}
+[data-fx="on"] .fx-orb { animation: fx-orb-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes fx-orb-in { from { opacity: 0; transform: scale(0.82); filter: blur(12px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Barre de progression de lecture et halo suivant la souris. */
+.fx-progress {
+  position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 60; pointer-events: none;
+  transform-origin: 0 50%; transform: scaleX(var(--fx-progress, 0));
+  background: linear-gradient(90deg, var(--color-accent-primary, #f08a3c), var(--color-accent-secondary, #6aa0ff));
+  box-shadow: 0 0 12px var(--color-accent-primary, #f08a3c);
+}
+.fx-glow {
+  position: fixed; left: 0; top: 0; width: 600px; height: 600px; z-index: 40; pointer-events: none;
+  opacity: 0; transition: opacity 0.4s ease; mix-blend-mode: soft-light;
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-accent-primary, #f08a3c) 55%, transparent) 0%, transparent 60%);
+}
+
+/* Hero : le contenu s'éloigne légèrement au défilement, l'image s'approche. */
+[data-fx="on"] [data-fx-hero] { --fx-h: var(--fx-hero, 0); }
+[data-fx="on"] [data-fx-hero] h1 {
+  transform: translate3d(0, calc(var(--fx-h) * -40px), 0); opacity: calc(1 - var(--fx-h) * 0.6);
+  animation: fx-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  text-shadow: 0 0 40px color-mix(in srgb, var(--color-accent-primary, #f08a3c) 35%, transparent);
+}
+[data-fx="on"] [data-fx-hero]:not([aria-roledescription]) img { transform: scale(calc(1.04 + var(--fx-h) * 0.08)); transition: transform 0.2s linear; }
+@keyframes fx-rise { from { opacity: 0; transform: translate3d(0, 36px, 0); filter: blur(10px); } to { opacity: 1; filter: none; } }
+
+/* Apparitions au défilement. */
+[data-fx="on"] [data-fx-in="section"] { opacity: 0; transform: translate3d(0, 48px, 0) scale(0.985); filter: blur(8px); transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), filter 0.9s ease; }
+[data-fx="on"] [data-fx-in="title"] { clip-path: inset(0 100% 0 0); transform: translate3d(-12px, 0, 0); transition: clip-path 1s cubic-bezier(0.65, 0, 0.35, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1); }
+[data-fx="on"] [data-fx-in][data-fx-shown] { opacity: 1; transform: none; filter: none; clip-path: inset(0 0 0 0); }
+
+/* Cartes en 3D avec reflet. */
+[data-fx="on"] [data-fx-card] {
+  transform: perspective(900px) rotateX(var(--fx-rx, 0deg)) rotateY(var(--fx-ry, 0deg));
+  transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease;
+  position: relative; will-change: transform;
+}
+[data-fx="on"] [data-fx-card][data-fx-active] { transition: transform 0.08s linear, box-shadow 0.3s ease; box-shadow: 0 30px 60px -25px color-mix(in srgb, var(--color-accent-primary, #f08a3c) 45%, transparent); }
+[data-fx="on"] [data-fx-card]::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+  background: radial-gradient(circle at var(--fx-gx, 50%) var(--fx-gy, 50%), rgba(255, 255, 255, 0.35), transparent 55%);
+  mix-blend-mode: overlay;
+}
+[data-fx="on"] [data-fx-card][data-fx-active]::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-progress, .fx-glow { display: none; }
+  [data-fx] [data-fx-in], [data-fx] [data-fx-card], [data-fx] [data-fx-hero] h1, [data-fx] [data-fx-hero]:not([aria-roledescription]) img, .fx-orb { animation: none !important; transition: none !important; transform: none !important; opacity: 1 !important; filter: none !important; clip-path: none !important; }
+}

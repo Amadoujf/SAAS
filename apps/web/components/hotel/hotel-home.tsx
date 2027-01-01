@@ -7,6 +7,7 @@ import { Reveal } from "@/components/store/reveal";
 import { HotelShell } from "./hotel-shell";
 import { DateBar } from "./date-bar";
 import { RoomCard } from "./room-card";
+import { HeroOrb } from "@/components/fx/hero-orb";
 
 const isDefaultHero = (s: HotelContext["content"]["hero"]["slides"][number] | undefined) => !s || (s.id === "accueil" && s.ctaHref === "/catalogue");
 
@@ -22,7 +23,7 @@ export async function HotelHome({ hotel }: { hotel: HotelContext }) {
   const fromPrice = rooms.map((r) => r.price).filter((p): p is number => p != null).sort((a, b) => a - b)[0];
   return (
     <HotelShell hotel={hotel}>
-      <section className="relative">
+      <section data-fx-hero className="relative">
         <div className="relative h-[72svh] min-h-[480px] overflow-hidden bg-[var(--color-primary)]">
           {heroImg && (
             <picture>
@@ -32,6 +33,7 @@ export async function HotelHome({ hotel }: { hotel: HotelContext }) {
             </picture>
           )}
           <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,28,21,0.15)_0%,rgba(15,28,21,0.1)_45%,rgba(15,28,21,0.72)_100%)]" />
+          <HeroOrb className="fx-orb-screen right-[-6%] top-[2%] h-[78%] w-[90%] md:w-[50%]" />
           {custom && slide?.demo && <span className="absolute right-4 top-4 rounded-sm bg-black/45 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white">Visuel de démonstration</span>}
           <div className="relative mx-auto flex h-full max-w-[var(--content-max-width,1320px)] flex-col justify-end px-5 pb-28 text-white sm:px-8 sm:pb-32">
             <p className="text-[12px] font-semibold uppercase tracking-[0.3em] text-white/80">{(custom && slide?.eyebrow) || hotel.contact.address || "Réservation en direct"}</p>

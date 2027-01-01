@@ -7,6 +7,7 @@ import { templateFontVariables } from "@/lib/storefront/template-fonts";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { RestaurantHeader } from "./restaurant-header";
 import { LegalLinks } from "@/components/legal/legal-links";
+import { FxScope } from "@/components/fx/fx-scope";
 
 /** Coque du site d'un restaurant : SON template et SA personnalisation. */
 export function RestaurantShell({ restaurant, open, children, bare = false }: { restaurant: RestaurantContext; open?: boolean; children: ReactNode; bare?: boolean }) {
@@ -14,6 +15,7 @@ export function RestaurantShell({ restaurant, open, children, bare = false }: { 
   const whatsapp = contact.whatsapp?.replace(/[^\d]/g, "");
   return (
     <div style={designTokensToStyle(restaurant.tokens)} className={`${templateFontVariables} flex min-h-screen flex-col bg-[var(--color-background)] font-[family-name:var(--font-body)] text-[var(--color-text-primary)]`}>
+      <FxScope level={restaurant.tokens.animation.level} mobile={restaurant.tokens.animation.mobile}>
       <a href="#contenu-resto" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2">Aller au contenu</a>
       {restaurant.demoData && <DemoBanner kind="restaurant" />}
       {restaurant.content.announcement && (
@@ -49,6 +51,7 @@ export function RestaurantShell({ restaurant, open, children, bare = false }: { 
           <div className="mx-auto max-w-[var(--content-max-width,1240px)] px-5 sm:px-8 pb-8"><LegalLinks /></div>
         </footer>
       )}
+      </FxScope>
     </div>
   );
 }

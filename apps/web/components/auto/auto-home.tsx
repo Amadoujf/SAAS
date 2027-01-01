@@ -3,6 +3,7 @@ import { loadFacets, loadVehicles } from "@/lib/auto/auto-data";
 import { BODY_LABELS, formatNumber } from "@/lib/auto/labels";
 import { AutoShell } from "./auto-shell";
 import { AutoEssentials } from "./auto-essentials";
+import { HeroOrb } from "@/components/fx/hero-orb";
 
 const isDefaultHero = (s: AutoContext["content"]["hero"]["slides"][number] | undefined) => !s || (s.id === "accueil" && s.ctaHref === "/catalogue");
 const BUDGETS = [5_000_000, 10_000_000, 15_000_000, 20_000_000, 30_000_000, 50_000_000];
@@ -20,7 +21,8 @@ export async function AutoHome({ auto }: { auto: AutoContext }) {
   const select = "h-12 w-full appearance-none rounded-none bg-white px-3 text-[15px] font-semibold text-[var(--color-text-primary)] ring-1 ring-inset ring-[var(--color-border)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-primary)]";
   return (
     <AutoShell auto={auto}>
-      <section className="relative overflow-hidden bg-[var(--color-primary)] text-white">
+      <section data-fx-hero className="relative overflow-hidden bg-[var(--color-primary)] text-white">
+        <HeroOrb className="fx-orb-screen left-[-12%] top-[-14%] h-[85%] w-[90%] sm:w-[60%] lg:w-[46%]" />
         <div className="mx-auto grid max-w-[var(--content-max-width,1320px)] items-end gap-6 px-4 pt-10 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:pt-16">
           <div className="relative z-10 pb-4 lg:pb-20">
             <p className="text-[12px] font-extrabold uppercase tracking-[0.2em] text-[var(--color-accent-primary)]">{(custom && slide?.eyebrow) || auto.contact.address || "Concession automobile"}</p>
