@@ -16,12 +16,10 @@
 
 .y-envol { position: fixed; inset: 0; z-index: 200; overflow: hidden; pointer-events: none; contain: strict; }
 .y-envol > * { position: absolute; }
-.y-envol-photo { max-width: none; border-radius: 22px; background: #fff; box-shadow: 0 18px 34px -8px rgb(12 27 72 / .4); will-change: transform, opacity; }
-.y-envol-photo--detouree { border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 18px 18px rgb(12 27 72 / .3)); }
-.y-envol-photo--goutte { border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 8%, #a9dcff 18%, #62a7ea 52%, #1f62b5); }
-.y-envol-onde { width: 44px; height: 44px; margin: -22px; border: 2px solid #62a7ea; border-radius: 50%; }
-.y-envol-eclat { width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #62a7ea; box-shadow: 0 0 6px rgb(98 167 234 / .7); }
-.y-envol-eclat-0 { width: 7px; height: 7px; margin: -3.5px; background: radial-gradient(circle at 35% 30%, #fff, #f2ea1e); box-shadow: 0 0 7px rgb(242 234 30 / .8); }
+.y-envol-photo { max-width: none; border-radius: 18px; background: rgb(var(--y-surface)); box-shadow: 0 14px 28px -10px rgb(14 36 82 / .45); will-change: transform, opacity; }
+.y-envol-goutte { border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgb(255 255 255 / .95) 0 9%, rgb(var(--y-lumiere) / .85) 30%, rgb(var(--y-achat) / .9) 70%); box-shadow: 0 0 18px rgb(var(--y-lumiere) / .65); mix-blend-mode: normal; will-change: transform, opacity; }
+.y-envol-niveau { border-radius: 50%; background: linear-gradient(0deg, rgb(var(--y-achat) / .55), rgb(var(--y-lumiere) / .35)); }
+.y-envol-onde { width: 44px; height: 44px; margin: -22px; border: 2px solid rgb(var(--y-lumiere)); border-radius: 50%; }
 [data-manque] { border-radius: .75rem; outline: 2px solid #62a7ea; outline-offset: 8px; box-shadow: 0 0 0 14px rgb(98 167 234 / .16); }
 
 /* Mini-panier : il tombe du sac, comme une goutte. */

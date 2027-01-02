@@ -9,9 +9,33 @@ import NextLink from "next/link";
 import { forwardRef, useMemo } from "react";
 import { useParams as useNextParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 
+/**
+ * Pages du kit → pages de Y-COM (le paiement, le catalogue et le tableau de bord de
+ * Y-COM utilisent le même panier, les mêmes produits et la même connexion).
+ */
+const CORRESPONDANCES = [
+  [/^\/checkout(?=$|[?#])/, "/commander"],
+  [/^\/(produits|demande-vehicule)(?=$|[?#])/, "/catalogue"],
+  [/^\/category\/([^/?#]+)/, (_, c) => `/catalogue?categorie=${c}`],
+  [/^\/livraison(?=$|[?#])/, "/commander"],
+  [/^\/admin\/orders/, "/dashboard/commandes"],
+  [/^\/admin\/products/, "/dashboard/produits"],
+  [/^\/admin\/(reviews|flash-sales|appointments)/, "/dashboard"],
+  [/^\/admin(?=$|[/?#])/, "/dashboard"],
+];
+export function versYcom(chemin) {
+  for (const [motif, cible] of CORRESPONDANCES) if (motif.test(chemin)) return chemin.replace(motif, cible);
+  return chemin;
+}
+
+/** Pages servies par le kit (accueil et fiche produit). Pour toute autre page, la page
+ *  est rechargée : le kit et ses styles ne restent jamais actifs sur une page de Y-COM. */
+const pageDuKit = (chemin) => chemin === "/" || /^\/product\//.test(chemin) || /^[?#]/.test(chemin);
+
 export const Link = forwardRef(function Link({ to, replace, state: _state, ...props }, ref) {
-  const href = typeof to === "string" ? to : `${to?.pathname ?? ""}${to?.search ?? ""}${to?.hash ?? ""}`;
-  return <NextLink ref={ref} href={href || "/"} replace={replace} {...props} />;
+  const href = versYcom((typeof to === "string" ? to : `${to?.pathname ?? ""}${to?.search ?? ""}${to?.hash ?? ""}`) || "/");
+  if (!pageDuKit(href) && href.startsWith("/")) return <a ref={ref} href={href} {...props} />;
+  return <NextLink ref={ref} href={href} replace={replace} {...props} />;
 });
 
 export function useNavigate() {
@@ -23,8 +47,14 @@ export function useNavigate() {
         else router.forward();
         return;
       }
-      if (options.replace) router.replace(to);
-      else router.push(to);
+      const cible = versYcom(to);
+      if (!pageDuKit(cible)) {
+        if (options.replace) window.location.replace(cible);
+        else window.location.assign(cible);
+        return;
+      }
+      if (options.replace) router.replace(cible);
+      else router.push(cible);
     },
     [router],
   );
