@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
-# Battement de cœur de la prévisualisation (toutes les 5 minutes via systemd, voir setup-ops.sh).
+# Battement de cœur de la pile YCOM_STACK (preview ou production), toutes les 5 minutes
+# via systemd (voir setup-ops.sh).
 # Vérifie : services démarrés, disque, réponse HTTPS, certificat, redémarrage en attente.
 # Tout va bien → ping healthchecks.io ; un problème → ping /fail avec le détail (alerte e-mail).
 # Aucun ping (serveur éteint, réseau coupé) → healthchecks.io alerte aussi après le délai de grâce.
 set -uo pipefail
 REPO_DIR=${REPO_DIR:-/home/ycom/SAAS}
-PREVIEW_ENV=${PREVIEW_ENV:-$REPO_DIR/infra/preview/.env.preview}
-PROJECT=yamacommerce-preview
+# shellcheck disable=SC1091
+. "$(dirname "${BASH_SOURCE[0]}")/../backup/stack.sh"
 DISK_MAX=${DISK_MAX:-85}
 CERT_MIN_DAYS=${CERT_MIN_DAYS:-14}
 # Pour les tests locaux : options curl supplémentaires (ex. -k pour une autorité locale).
 CURL_EXTRA=${CURL_EXTRA:-}
 
-envval() { grep -E "^$1=" "$PREVIEW_ENV" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'"; }
-DOMAIN=$(envval PREVIEW_DOMAIN)
+envval() { grep -E "^$1=" "$STACK_ENV" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"'"'"; }
+DOMAIN=$(envval "$DOMAIN_KEY")
 PING_URL=$(envval HEALTHCHECK_PING_URL)
 problems=()
 add() { problems+=("$1"); }
@@ -35,11 +36,11 @@ for mnt in / /var/lib/docker; do
   [ "${use:-0}" -ge "$DISK_MAX" ] && add "disque $mnt plein à ${use}%"
 done
 
-# 3. Réponse HTTPS de la porte d'accès (la seule page publique).
+# 3. Réponse HTTPS de la route de santé (application ET base de données).
 if [ -n "$DOMAIN" ]; then
   # shellcheck disable=SC2086
-  code=$(curl -s -o /dev/null -w '%{http_code}' -m 15 $CURL_EXTRA "https://$DOMAIN/acces-previsualisation")
-  [ "$code" = 200 ] || add "HTTPS https://$DOMAIN/acces-previsualisation → $code"
+  code=$(curl -s -o /dev/null -w '%{http_code}' -m 15 $CURL_EXTRA "https://$DOMAIN/api/health")
+  [ "$code" = 200 ] || add "HTTPS https://$DOMAIN/api/health → $code"
 
   # 4. Certificat : expiration (Caddy renouvelle à 30 jours ; moins de 14 = renouvellement en échec).
   end=$(echo | timeout 15 openssl s_client -servername "$DOMAIN" -connect "${CERT_HOST:-$DOMAIN}:443" 2>/dev/null \
@@ -51,7 +52,7 @@ if [ -n "$DOMAIN" ]; then
     [ "$days" -lt "$CERT_MIN_DAYS" ] && add "certificat $DOMAIN expire dans $days jours"
   fi
 else
-  add "PREVIEW_DOMAIN absent de $PREVIEW_ENV"
+  add "$DOMAIN_KEY absent de $STACK_ENV"
 fi
 
 # 5. Mises à jour de sécurité installées mais redémarrage en attente (avertissement seulement :

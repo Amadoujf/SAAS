@@ -20,7 +20,7 @@ read -r DB_SNAP RUN_TAG <<<"$(recovery_point latest)"
 echo "Point de restauration : $RUN_TAG (base $DB_SNAP)"
 EXTRA_MOUNTS=(-v "$WORK:/restore")
 restic restore "$DB_SNAP" --target /restore --quiet
-DUMP="$WORK/db/yamacommerce_preview.dump"
+DUMP="$WORK/db/$DB_NAME.dump"
 [ -s "$DUMP" ] || { echo "Dump absent ou vide." >&2; false; }
 PW=$(openssl rand -hex 16)
 docker run -d --name "$CONTAINER" --network none -e POSTGRES_PASSWORD="$PW" -v "$DUMP:/backup.dump:ro" "$POSTGRES_IMAGE" >/dev/null
@@ -32,7 +32,7 @@ docker exec "$CONTAINER" pg_restore -U postgres -d restored --exit-on-error /bac
 echo "3/5 Comparaison avec la base en service"
 COUNT_SQL="SELECT (SELECT count(*) FROM _prisma_migrations WHERE finished_at IS NOT NULL)||' '||(SELECT count(*) FROM \"Tenant\")||' '||(SELECT count(*) FROM \"Product\")||' '||(SELECT count(*) FROM \"Order\")||' '||(SELECT count(*) FROM \"User\")"
 read -r R_MIG R_TEN R_PROD R_ORD R_USR <<<"$(docker exec "$CONTAINER" psql -U postgres -d restored -Atc "$COUNT_SQL")"
-read -r L_MIG L_TEN L_PROD L_ORD L_USR <<<"$($COMPOSE exec -T db psql -U yamacommerce_owner -d yamacommerce_preview -Atc "$COUNT_SQL")"
+read -r L_MIG L_TEN L_PROD L_ORD L_USR <<<"$($COMPOSE exec -T db psql -U yamacommerce_owner -d "$DB_NAME" -Atc "$COUNT_SQL")"
 printf "                 restaurée  en service\n"
 printf "migrations      %9s %10s\n" "$R_MIG" "$L_MIG"
 printf "entreprises     %9s %10s\n" "$R_TEN" "$L_TEN"
@@ -55,7 +55,7 @@ echo "fichiers : $R_FILES restaurés, $L_FILES en service"
 
 echo "5/5 Configuration"
 restic restore latest --tag "config,$RUN_TAG" --target /restore --quiet
-grep -q '^PREVIEW_DOMAIN=' "$WORK/config/.env.preview" || { echo "Configuration non restaurée." >&2; false; }
+grep -q "^$DOMAIN_KEY=" "$WORK/config/$ENV_NAME" || { echo "Configuration non restaurée." >&2; false; }
 
 ping "${HEALTHCHECK_RESTORE_URL:-}"
 echo "Restauration vérifiée."

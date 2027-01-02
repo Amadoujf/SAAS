@@ -21,7 +21,9 @@ export interface ExpectedDnsRecord {
 export function computeExpectedDnsRecords(
   domain: string,
   verificationToken: string,
-  platformIngressHost = "connect.yamacommerce.ai",
+  // Réglés par la configuration du serveur (PLATFORM_INGRESS_HOST / _IP) : jamais une
+  // adresse d'exemple montrée à un marchand en production.
+  platformIngressHost = process.env.PLATFORM_INGRESS_HOST ?? "connect.yamacommerce.ai",
   platformIngressIp = process.env.PLATFORM_INGRESS_IP ?? "203.0.113.10",
 ): ExpectedDnsRecord[] {
   const labels = domain.split(".");

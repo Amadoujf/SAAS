@@ -103,6 +103,10 @@ async function main() {
   // ---------------------------------------------------------------------
   const superAdminEmail = process.env.SUPERADMIN_SEED_EMAIL ?? "superadmin@yamacommerce.ai";
   const superAdminPassword = process.env.SUPERADMIN_SEED_PASSWORD ?? "ChangeMoi!2026";
+  // En production, jamais le mot de passe par défaut (public, il figure dans ce dépôt).
+  if (process.env.NODE_ENV === "production" && (!process.env.SUPERADMIN_SEED_EMAIL || !process.env.SUPERADMIN_SEED_PASSWORD || superAdminPassword.length < 14)) {
+    throw new Error("Production : SUPERADMIN_SEED_EMAIL et SUPERADMIN_SEED_PASSWORD (14 caractères minimum) sont obligatoires.");
+  }
   await prisma.user.upsert({
     where: { email: superAdminEmail },
     update: {},

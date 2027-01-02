@@ -25,6 +25,8 @@ export function isPreviewExempt(pathname: string) {
     pathname === "/acces-previsualisation" ||
     pathname === "/api/preview-access" ||
     pathname === "/api/domains/ask" ||
+    // Santé du service (surveillance) : ne renvoie que { ok }.
+    pathname === "/api/health" ||
     // Appels internes worker → web : protégés par leur propre secret, et refusés depuis
     // Internet par Caddy (infra/preview/Caddyfile) — jamais par le code d'accès.
     pathname.startsWith("/api/internal/") ||

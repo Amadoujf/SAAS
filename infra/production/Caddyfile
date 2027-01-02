@@ -1,0 +1,48 @@
+{
+	email {$ACME_EMAIL}
+	servers {
+		max_header_size 32KB
+	}
+	# Certificats des sous-domaines d'entreprise et des domaines personnalisés émis à la
+	# demande, UNIQUEMENT pour ceux que Y-COM reconnaît (entreprise active, domaine vérifié).
+	on_demand_tls {
+		ask http://web:3000/api/domains/ask
+	}
+}
+
+(securite) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+		-X-Powered-By
+	}
+	request_body {
+		max_size 210MB
+	}
+	# Appels internes (worker → web) : jamais depuis Internet.
+	@internes path /api/internal/*
+	respond @internes 404
+}
+
+# Plateforme (site commercial, inscription, tableau de bord) : certificat classique.
+{$PLATFORM_DOMAIN} {
+	import securite
+	reverse_proxy web:3000
+}
+
+www.{$PLATFORM_DOMAIN} {
+	redir https://{$PLATFORM_DOMAIN}{uri} permanent
+}
+
+# Sites des entreprises : sous-domaines de la plateforme et domaines personnalisés.
+https:// {
+	tls {
+		on_demand
+	}
+	import securite
+	reverse_proxy web:3000
+}

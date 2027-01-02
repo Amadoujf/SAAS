@@ -35,16 +35,20 @@ export function resolveStorageConfig(): StorageRegistryConfig {
     };
   }
 
+  // En production, jamais le secret de développement : il est public (dans ce dépôt) et
+  // permettrait de fabriquer des liens signés vers des fichiers privés.
+  const signingSecret = process.env.LOCAL_STORAGE_SIGNING_SECRET;
+  if (process.env.NODE_ENV === "production" && (!signingSecret || signingSecret.length < 32)) {
+    throw new Error("Production : LOCAL_STORAGE_SIGNING_SECRET (32 caractères minimum) est obligatoire avec le stockage local.");
+  }
   return {
     kind: "local",
     local: {
       rootDir: process.env.LOCAL_STORAGE_ROOT_DIR ?? path.join(process.cwd(), ".local-storage"),
       uploadBaseUrl: "/api/media/local-upload",
       downloadBaseUrl: "/api/media/local-serve",
-      // Secret de développement uniquement — voir README pour la variable réelle en
-      // production (jamais utilisée quand STORAGE_PROVIDER=r2, l'adaptateur local ne
-      // tournant jamais en production).
-      signingSecret: process.env.LOCAL_STORAGE_SIGNING_SECRET ?? "dev-only-insecure-secret",
+      // Secret de développement seulement hors production (voir ci-dessus).
+      signingSecret: signingSecret || "dev-only-insecure-secret",
     },
   };
 }

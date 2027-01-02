@@ -60,7 +60,7 @@ export default async function AdminPage() {
                   {tenant.isDemo && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wider text-amber-800">Démo</span>}
                 </p>
                 <p className="text-sm text-[var(--color-muted)]">
-                  {tenant.slug}.yamacommerce.ai · {tenant.businessType}
+                  {tenant.slug}.{process.env.PLATFORM_SUBDOMAIN_SUFFIX ?? "yamacommerce.ai"} · {tenant.businessType}
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1">

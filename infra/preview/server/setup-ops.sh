@@ -14,7 +14,7 @@ echo "== Dossier des secrets de sauvegarde ($CONF_DIR, root uniquement)"
 install -d -m 700 -o root -g root "$CONF_DIR"
 if [ ! -f "$CONF_DIR/backup.env" ]; then
   install -m 600 -o root -g root "$REPO_DIR/infra/preview/backup/backup.env.example" "$CONF_DIR/backup.env"
-  sed -i "s#^REPO_DIR=.*#REPO_DIR=$REPO_DIR#" "$CONF_DIR/backup.env"
+  sed -i -e "s#^REPO_DIR=.*#REPO_DIR=$REPO_DIR#" -e "s#^YCOM_STACK=.*#YCOM_STACK=${YCOM_STACK:-preview}#" "$CONF_DIR/backup.env"
   echo "   Modèle copié : à compléter avec : sudo nano $CONF_DIR/backup.env"
 fi
 chmod 600 "$CONF_DIR/backup.env"
@@ -37,6 +37,7 @@ After=network-online.target docker.service
 [Service]
 Type=oneshot
 Environment=REPO_DIR=$REPO_DIR
+Environment=YCOM_STACK=${YCOM_STACK:-preview}
 ExecStart=$3
 Nice=10
 IOSchedulingClass=idle

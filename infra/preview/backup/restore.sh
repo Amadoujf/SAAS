@@ -14,7 +14,7 @@ fi
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 EXTRA_MOUNTS=(-v "$WORK:/restore")
 restic restore "$DB_SNAP" --target /restore --quiet
-DUMP="$WORK/db/yamacommerce_preview.dump"
+DUMP="$WORK/db/$DB_NAME.dump"
 [ -s "$DUMP" ] || { echo "Dump absent de la sauvegarde." >&2; exit 1; }
 
 echo "Arrêt de web et worker"
@@ -22,15 +22,15 @@ $COMPOSE stop web worker
 # Quoi qu'il arrive (même une erreur), web et worker sont relancés.
 trap 'rm -rf "$WORK"; echo "Redémarrage"; $COMPOSE start web worker' EXIT
 echo "Remplacement de la base"
-$COMPOSE exec -T db psql -U yamacommerce_owner -d postgres -qc "DROP DATABASE IF EXISTS yamacommerce_preview WITH (FORCE)" -c "CREATE DATABASE yamacommerce_preview OWNER yamacommerce_owner"
-$COMPOSE exec -T db pg_restore -U yamacommerce_owner -d yamacommerce_preview --exit-on-error < "$DUMP"
+$COMPOSE exec -T db psql -U yamacommerce_owner -d postgres -qc "DROP DATABASE IF EXISTS \"$DB_NAME\" WITH (FORCE)" -c "CREATE DATABASE \"$DB_NAME\" OWNER yamacommerce_owner"
+$COMPOSE exec -T db pg_restore -U yamacommerce_owner -d "$DB_NAME" --exit-on-error < "$DUMP"
 # Le mot de passe du rôle applicatif suit la configuration EN SERVICE.
-APP_PW=$(grep '^APP_DB_PASSWORD=' "$PREVIEW_ENV" | cut -d= -f2-)
-$COMPOSE exec -T db psql -U yamacommerce_owner -d yamacommerce_preview -qc "ALTER ROLE yamacommerce_app PASSWORD '${APP_PW//\'/\'\'}'"
+APP_PW=$(grep '^APP_DB_PASSWORD=' "$STACK_ENV" | cut -d= -f2-)
+$COMPOSE exec -T db psql -U yamacommerce_owner -d "$DB_NAME" -qc "ALTER ROLE yamacommerce_app PASSWORD '${APP_PW//\'/\'\'}'"
 
 echo "Remplacement des fichiers"
-docker run --rm -v "${PROJECT}_preview_storage:/data/storage" --entrypoint sh "$RESTIC_IMAGE" -c 'find /data/storage -mindepth 1 -delete'
-EXTRA_MOUNTS=(-v "${PROJECT}_preview_storage:/data/storage")
+docker run --rm -v "$STORAGE_VOLUME:/data/storage" --entrypoint sh "$RESTIC_IMAGE" -c 'find /data/storage -mindepth 1 -delete'
+EXTRA_MOUNTS=(-v "$STORAGE_VOLUME:/data/storage")
 restic restore latest --tag "files,$RUN_TAG" --target / --quiet
-docker run --rm -v "${PROJECT}_preview_storage:/data/storage" --entrypoint chown "$RESTIC_IMAGE" -R 1000:1000 /data/storage
-echo "Restauration terminée : vérifiez avec infra/preview/verify.sh."
+docker run --rm -v "$STORAGE_VOLUME:/data/storage" --entrypoint chown "$RESTIC_IMAGE" -R 1000:1000 /data/storage
+echo "Restauration terminée : vérifiez avec $STACK_DIR/verify.sh."
