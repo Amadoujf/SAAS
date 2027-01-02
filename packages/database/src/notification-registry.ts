@@ -43,6 +43,9 @@ export const ORDER_NOTIFICATION_EVENTS = {
   courier_job_on_the_way: "Votre colis est en route",
   courier_job_delivered: "Colis livré",
   courier_job_failed: "Livraison non effectuée",
+  // Boutique : alertes demandées par les visiteurs sur une fiche produit.
+  product_back_in_stock: "De retour en stock",
+  product_price_drop: "Baisse de prix",
 } as const;
 
 export type OrderNotificationEvent = keyof typeof ORDER_NOTIFICATION_EVENTS;

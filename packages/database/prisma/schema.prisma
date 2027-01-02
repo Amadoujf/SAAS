@@ -187,6 +187,7 @@ model Tenant {
   mediaAssets              MediaAsset[]
   sizeGuides               SizeGuide[]
   legalProfile             TenantLegalProfile?
+  productAlerts            ProductAlert[]
 
   @@index([status])
 }
@@ -1375,6 +1376,7 @@ model Product {
   variants  ProductVariant[]
   reviews   Review[]
   wishlists Wishlist[]
+  alerts    ProductAlert[]
 
   @@unique([tenantId, slug])
   @@unique([tenantId, sku]) // NULL autorisé plusieurs fois (comportement natif Postgres) ; un SKU renseigné doit être unique PAR TENANT.
@@ -1588,6 +1590,35 @@ model Review {
   status     String   @default("pending") // pending | approved | rejected
   response   String?
   createdAt  DateTime @default(now())
+}
+
+/// Alerte d'un visiteur sur un produit : « retour en stock » ou « baisse de prix ».
+/// Inscription sur la boutique (e-mail saisi par la personne) ; déclenchement par le
+/// SERVEUR seulement, prix et stock relus en base. L'e-mail part par le journal
+/// `NotificationLog` (jamais présenté comme envoyé sans réponse du fournisseur).
+/// `token` sert au lien de désinscription présent dans chaque e-mail.
+model ProductAlert {
+  id          String    @id @default(uuid())
+  tenantId    String
+  tenant      Tenant    @relation(fields: [tenantId], references: [id])
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id])
+  type        String // stock | price
+  email       String
+  /// Prix (FCFA) au moment de l'inscription : une alerte prix part sous ce prix.
+  basePrice   Int
+  /// Prix souhaité (FCFA), facultatif : l'alerte attend alors ce prix ou moins.
+  targetPrice Int?
+  /// Adresse de la boutique au moment de l'inscription (lien de l'e-mail).
+  siteOrigin  String
+  status      String    @default("active") // active | notified | canceled
+  token       String    @unique
+  createdAt   DateTime  @default(now())
+  notifiedAt  DateTime?
+
+  @@unique([tenantId, productId, type, email])
+  @@index([tenantId, status])
+  @@index([status, productId])
 }
 
 model PromoCode {

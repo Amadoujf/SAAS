@@ -1,6 +1,7 @@
 import "server-only";
 import { withTenant } from "@yamacommerce/database";
 import type { StoreContext } from "@/lib/storefront/store-context";
+import { alertesProposees } from "@/lib/catalog/product-alerts";
 
 /** Informations publiques de la boutique passées au kit « Vague » (nom, logo, WhatsApp,
  *  téléphone, adresse du site) : les réglages de l'entreprise, jamais des valeurs fixes. */
@@ -14,6 +15,8 @@ export interface VagueBoutique {
   livraison: string[];
   paiements: string[];
   retours: string | null;
+  /** Alertes stock / prix : seulement si l'envoi d'e-mails est configuré sur le serveur. */
+  alertes: boolean;
 }
 
 const PAIEMENTS: Record<string, string> = {
@@ -46,5 +49,6 @@ export async function vagueBoutique(store: StoreContext, host: string): Promise<
     livraison: zones.slice(0, 4).map((z) => `${z.name ?? z.region}${jours(z.estimatedDays)}`),
     paiements: [...new Set(moyens.map((m) => m.label?.trim() || PAIEMENTS[m.provider] || "").filter(Boolean))],
     retours: legal?.returnPolicy?.split(/\n\s*\n/)[0]?.trim() || null,
+    alertes: alertesProposees(),
   };
 }

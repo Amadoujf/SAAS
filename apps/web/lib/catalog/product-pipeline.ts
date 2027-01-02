@@ -1,4 +1,5 @@
 import "server-only";
+import { declencherAlertes } from "./product-alerts";
 import {
   withSuperAdminAccess,
   withTenant,
@@ -50,9 +51,12 @@ import { invalidateSiteCache } from "@/lib/publishing/cache";
  */
 export interface CatalogCacheDeps {
   invalidateCache: (tenantId: string) => void;
+  /** Alertes stock / prix des visiteurs, revérifiées après une modification (toute
+   *  l'entreprise si `productIds` est absent). Absent dans les tests unitaires. */
+  triggerAlerts?: (tenantId: string, productIds?: string[]) => void;
 }
 
-export const defaultCatalogCacheDeps: CatalogCacheDeps = { invalidateCache: invalidateSiteCache };
+export const defaultCatalogCacheDeps: CatalogCacheDeps = { invalidateCache: invalidateSiteCache, triggerAlerts: declencherAlertes };
 
 async function audit(params: {
   tenantId: string;
@@ -161,6 +165,7 @@ export async function updateProductAction(
   const product = await withTenant(tenantId, (tx) => updateProductRegistry(tx, tenantId, id, input));
   await audit({ tenantId, actorUserId: actor.userId, action: "catalog.product_updated", entityType: "Product", entityId: id });
   deps.invalidateCache(tenantId);
+  deps.triggerAlerts?.(tenantId, [id]);
   return product;
 }
 
@@ -200,6 +205,7 @@ export async function setProductStatusAction(
     metadata: { status },
   });
   deps.invalidateCache(tenantId);
+  if (status === "PUBLISHED") deps.triggerAlerts?.(tenantId, [id]);
   return { ok: true };
 }
 
@@ -292,6 +298,7 @@ export async function createVariantAction(
   const variant = await withTenant(tenantId, (tx) => createProductVariantRegistry(tx, tenantId, productId, input));
   await audit({ tenantId, actorUserId: actor.userId, action: "catalog.variant_created", entityType: "ProductVariant", entityId: variant.id });
   deps.invalidateCache(tenantId);
+  deps.triggerAlerts?.(tenantId, [productId]);
   return variant;
 }
 
@@ -306,6 +313,7 @@ export async function updateVariantAction(
   const variant = await withTenant(tenantId, (tx) => updateProductVariantRegistry(tx, tenantId, variantId, input));
   await audit({ tenantId, actorUserId: actor.userId, action: "catalog.variant_updated", entityType: "ProductVariant", entityId: variantId });
   deps.invalidateCache(tenantId);
+  deps.triggerAlerts?.(tenantId, [variant.productId]);
   return variant;
 }
 
@@ -319,5 +327,6 @@ export async function deleteVariantAction(
   await withTenant(tenantId, (tx) => deleteProductVariantRegistry(tx, tenantId, variantId));
   await audit({ tenantId, actorUserId: actor.userId, action: "catalog.variant_deleted", entityType: "ProductVariant", entityId: variantId });
   deps.invalidateCache(tenantId);
+  deps.triggerAlerts?.(tenantId);
   return { ok: true };
 }

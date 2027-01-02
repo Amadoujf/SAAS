@@ -48,4 +48,5 @@ export * from "./payment-ledger";
 export * from "./education-registry";
 export * from "./courier-registry";
 export * from "./size-guide-registry";
+export * from "./product-alert-registry";
 export * from "./legal-profile-registry";

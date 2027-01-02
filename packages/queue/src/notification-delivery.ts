@@ -66,12 +66,31 @@ export function renderText(job: NotificationJobData): { subject: string; text: s
     const who = str(v.tenantName) ? ` (${str(v.tenantName)})` : "";
     return { subject: simple.subject, text: `${hello}\n\n${simple.body}${who ? `\n\nEntreprise : ${str(v.tenantName)}` : ""}\n\nL'équipe Y-COM` };
   }
+  // Alertes demandées par un visiteur sur une fiche produit (lien de désinscription obligatoire).
+  if (job.templateType === "product_back_in_stock" || job.templateType === "product_price_drop") {
+    const shop = str(v.tenantName) || "la boutique";
+    const product = str(v.productName) || "Le produit";
+    const stock = job.templateType === "product_back_in_stock";
+    const line = stock
+      ? `« ${product} » est de nouveau disponible chez ${shop}${fcfa(v.price) ? `, au prix de ${fcfa(v.price)}` : ""}.`
+      : `« ${product} » a baissé de prix chez ${shop} : ${fcfa(v.price)}${fcfa(v.previousPrice) ? ` au lieu de ${fcfa(v.previousPrice)}` : ""}.`;
+    return {
+      subject: stock ? `${product} est de nouveau disponible` : `Baisse de prix : ${product}`,
+      text: `Bonjour,\n\n${line}\n\nVoir le produit : ${str(v.productUrl)}\n\nVous recevez cet e-mail car vous avez demandé cette alerte sur le site de ${shop}. Elle ne vous sera envoyée qu'une fois.\nNe plus recevoir cette alerte : ${str(v.unsubscribeUrl)}`,
+    };
+  }
   // Notifications de commande (order_received, payment_received…).
   const total = fcfa(v.total);
   return {
     subject: `${str(v.title) || "Votre commande"} — ${str(v.orderNumber)}`.trim().replace(/ —$/, ""),
     text: `${hello}\n\n${str(v.title) || "Mise à jour de votre commande"} : commande ${str(v.orderNumber)}${total ? ` (${total})` : ""}.\n\nMerci pour votre confiance.`,
   };
+}
+
+/** En-tête de désinscription standard quand la notification en porte un lien. */
+function listUnsubscribe(job: NotificationJobData) {
+  const url = str((job.variables as Record<string, unknown>).unsubscribeUrl);
+  return /^https?:\/\/[^\s<>]+$/.test(url) ? { headers: { "List-Unsubscribe": `<${url}>` } } : {};
 }
 
 export async function deliverNotification(job: NotificationJobData, deps: DeliveryDeps): Promise<DeliveryOutcome> {
@@ -85,7 +104,7 @@ export async function deliverNotification(job: NotificationJobData, deps: Delive
       const res = await deps.fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { authorization: `Bearer ${deps.resendApiKey}`, "content-type": "application/json" },
-        body: JSON.stringify({ from: deps.emailFrom, to: [job.recipient], subject, text }),
+        body: JSON.stringify({ from: deps.emailFrom, to: [job.recipient], subject, text, ...listUnsubscribe(job) }),
       });
       if (res.ok) return { status: "sent" };
       return { status: "failed", error: `Resend a répondu ${res.status}.`, retryable: res.status === 429 || res.status >= 500 };

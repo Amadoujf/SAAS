@@ -21,7 +21,7 @@ export default function Alerte({ type, produit, prix, onFermer }) {
     try {
       const { data } = await axios.post(`${API}/api/products/${pid}/${stock ? "notify-stock" : "price-alert"}`, { email, product_id: pid, ...(stock ? {} : { target_price: cible ? parseInt(cible, 10) : null }) });
       const deja = data.already_subscribed;
-      (deja ? toast.info : toast.success)(stock ? (deja ? "Vous êtes déjà inscrit pour ce produit" : "Vous serez notifié dès que le produit sera disponible !") : data.message);
+      (deja ? toast.info : toast.success)(data.message);
       onFermer();
     } catch (err) {
       const detail = err.response?.data?.detail;
@@ -30,7 +30,7 @@ export default function Alerte({ type, produit, prix, onFermer }) {
   };
   return (
     <Fenetre open onOpenChange={(o) => !o && onFermer()} titre={stock ? "Prévenez-moi" : "Alerte baisse de prix"}
-      description={stock ? `Un e-mail vous prévient dès que « ${produit.name} » est de nouveau disponible.` : `Un e-mail vous prévient quand « ${produit.name} » baisse de prix.`}>
+      description={stock ? `Un e-mail, une seule fois, dès que « ${produit.name} » est de nouveau disponible. Désinscription possible depuis cet e-mail.` : `Un e-mail, une seule fois, quand « ${produit.name} » baisse de prix. Désinscription possible depuis cet e-mail.`}>
       <form onSubmit={envoyer} className="grid gap-4">
         <Champ libelle="Votre e-mail" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="votre@email.com" data-testid={`${repere}-email-input`} />
         {!stock && <Champ libelle="Prix souhaité, en FCFA" facultatif type="number" inputMode="numeric" min={1} max={prix - 1} value={cible} onChange={(e) => setCible(e.target.value)} aide={`Prix actuel : ${formatPrice(prix)}. Laissez vide pour toute baisse.`} data-testid="price-alert-target-input" />}

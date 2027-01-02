@@ -57,6 +57,7 @@ export async function upsertInventoryItemAction(
     return upsertInventoryItemRegistry(tx, tenantId, { ...params, shopId });
   });
   deps.invalidateCache(tenantId);
+  deps.triggerAlerts?.(tenantId);
   return item;
 }
 
@@ -78,6 +79,8 @@ export async function adjustStockAction(
     metadata: { type: input.type, quantity: input.quantity, reason: input.reason ?? null },
   });
   deps.invalidateCache(tenantId);
+  // Une entrée de stock peut rendre un produit de nouveau disponible.
+  if (input.type !== "out") deps.triggerAlerts?.(tenantId);
   return movement;
 }
 

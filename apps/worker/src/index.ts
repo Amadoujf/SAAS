@@ -33,6 +33,8 @@ import {
   findDueStatusChangeNotifications,
   markStatusChangeNotificationSent,
   markNotificationOutcome,
+  findTenantsWithActiveProductAlerts,
+  planProductAlerts,
   withTenant,
 } from "@yamacommerce/database";
 
@@ -220,6 +222,35 @@ await domainDnsCheckQueue.upsertJobScheduler(
 );
 
 /**
+ * Alertes « retour en stock » / « baisse de prix » : RATTRAPAGE périodique. L'application
+ * les vérifie déjà juste après une modification de stock ou de prix ; ce passage couvre
+ * le stock rendu par une annulation ou une réservation expirée. Chaque alerte n'est
+ * réservée qu'une fois (UPDATE gardé, voir product-alert-registry.ts) : aucun doublon
+ * même si les deux chemins se croisent. La ligne `NotificationLog` reste `queued`
+ * jusqu'au résultat réel du fournisseur.
+ */
+async function sweepProductAlerts() {
+  const tenants = await findTenantsWithActiveProductAlerts(200);
+  let queued = 0;
+  for (const tenantId of tenants) {
+    try {
+      const planned = await withTenant(tenantId, (tx) => planProductAlerts(tx, tenantId));
+      for (const n of planned) {
+        await notificationsQueue.add(
+          QUEUE_NAMES.notifications,
+          { tenantId, channel: n.channel, templateType: n.event, recipient: n.recipient, variables: n.variables, notificationLogId: n.logId },
+          { jobId: n.logId },
+        );
+        queued += 1;
+      }
+    } catch (error) {
+      console.error(`[product-alerts-sweep] échec tenant "${tenantId}" :`, error instanceof Error ? error.message : error);
+    }
+  }
+  if (queued > 0) console.info(`[product-alerts-sweep] ${queued} alerte(s) mise(s) en file.`);
+}
+
+/**
  * Expiration des réservations de stock — étape 2 (clients/panier/commandes/
  * livraison, 19 septembre 2026). Contrairement à `domainDnsCheckWorker`, appelle
  * `releaseExpiredReservation`/`sweepExpiredReservations` (@yamacommerce/database)
@@ -248,6 +279,7 @@ const stockReservationExpiryWorker = new Worker<StockReservationExpiryJobData>(
           error.message,
         );
       }
+      await sweepProductAlerts();
       return;
     }
 

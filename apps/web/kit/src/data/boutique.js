@@ -5,7 +5,8 @@
  * Aucun secret : ce sont des informations publiques du site.
  */
 let actuelle = { nom: "Y-COM", logo: null, whatsapp: "", telephone: "", site: "", livraison: [], paiements: [], retours: null,
-  // Alertes de retour en stock et de prix : pas encore proposées par Y-COM (aucun envoi simulé).
+  // Alertes de retour en stock et de prix : activées par le serveur seulement si l'envoi
+  // d'e-mails est configuré (aucune promesse de rappel impossible).
   alertes: false };
 
 export function definirBoutique(infos) {

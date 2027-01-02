@@ -46,4 +46,18 @@ describe("deliverNotification — jamais un succès simulé", () => {
     expect(order.subject).toBe("Commande reçue — CMD-2026-000001");
     expect(order.text).toContain("25");
   });
+
+  it("alertes produit : texte dédié, lien du produit et lien de désinscription (en-tête compris)", async () => {
+    const alerte = { tenantId: "t", channel: "email" as const, templateType: "product_price_drop", recipient: "a@b.sn",
+      variables: { tenantName: "Boutique Vague", productName: "Sac Elena", price: 79_000, previousPrice: 89_000, productUrl: "https://vague.sn/p/sac-elena", unsubscribeUrl: "https://vague.sn/alertes/desabonner?t=abc" } };
+    const t = renderText(alerte);
+    expect(t.subject).toBe("Baisse de prix : Sac Elena");
+    expect(t.text).toContain("https://vague.sn/p/sac-elena");
+    expect(t.text).toContain("https://vague.sn/alertes/desabonner?t=abc");
+    expect(t.text).not.toMatch(/commande/i);
+    expect(renderText({ ...alerte, templateType: "product_back_in_stock" }).subject).toBe("Sac Elena est de nouveau disponible");
+    const ok = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    await deliverNotification(alerte, { fetch: ok, resendApiKey: "k", emailFrom: "x@y.sn" });
+    expect(JSON.parse(ok.mock.calls[0]![1].body).headers).toEqual({ "List-Unsubscribe": "<https://vague.sn/alertes/desabonner?t=abc>" });
+  });
 });
