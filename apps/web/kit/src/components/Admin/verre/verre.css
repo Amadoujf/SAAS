@@ -1,9 +1,9 @@
-/* Administration en verre liquide. Le verre est dessiné par un canevas sous la page (verre.js), d'après la place et l'arrondi des
-   éléments ; ce fichier ne pose que la mise en page, l'encre et les couleurs de la marque. */
+/* Administration en verre. Dans Y-COM, le verre est un simple effet CSS (flou et reflets) : le canevas du modèle d'origine
+   (verre.js, shaders.js) est retiré. Ce fichier pose la mise en page, l'encre et les couleurs. */
 .lg {
   --lg-base: #e8f0f8; --lg-carte: rgba(255, 255, 255, .62); --lg-plein: #fff; --lg-bord: rgba(255, 255, 255, .7); --lg-reflet: #fff; --lg-ombre: rgba(12, 27, 72, .24);
   --lg-e1: #0a1230; --lg-e2: rgba(12, 22, 52, .82); --lg-e3: rgba(12, 22, 52, .7); --lg-trait: rgba(12, 27, 72, .12); --lg-creux: rgba(12, 27, 72, .1);
-  --lg-a1: #1f6fd0; --lg-a2: #0a8199; --lg-a3: #6a45d6; --lg-a4: #b87400; --lg-bon: #0f7a38; --lg-mal: #c8202b; --lg-sur: #fff; --lg-lemon: #f2ea1e;
+  --lg-a1: #1f6fd0; --lg-a2: #0a8199; --lg-a3: #6a45d6; --lg-a4: #b87400; --lg-bon: #0f7a38; --lg-mal: #c8202b; --lg-sur: #fff; --lg-lemon: #8fa9ee; /* bleu glacier Y-COM, texte #0c1b48 : contraste 7:1 */
   position: fixed; inset: 0; overflow: hidden auto; overscroll-behavior: contain; color: var(--lg-e1); background: var(--lg-base); font-size: 13px; letter-spacing: -.006em; font-feature-settings: "tnum"; -webkit-tap-highlight-color: transparent;
 }
 .dark .lg {
@@ -29,6 +29,8 @@
 .lg-cote.est-depoli { position: fixed; }
 .lg-marque { display: flex; align-items: center; justify-content: space-between; padding: 0 8px; }
 .lg-marque img, .lg-barre-mobile img { height: 34px; width: auto; display: block; }
+/* logo Y-COM par défaut (bleu nuit) : passé en blanc sur fond sombre */
+.dark .lg :is(.lg-marque, .lg-barre-mobile) img[src="/assets/logo.svg"] { filter: brightness(0) invert(1); }
 .dark .lg :is(.lg-marque, .lg-barre-mobile) img { filter: brightness(1.5); }
 .lg-badge { font-size: 10.5px; font-weight: 600; padding: 3px 7px; border-radius: 7px; color: var(--lg-a1); background: color-mix(in srgb, var(--lg-a1) 14%, transparent); }
 .lg .lg-fermer { display: none; width: 44px; height: 44px; place-items: center; }

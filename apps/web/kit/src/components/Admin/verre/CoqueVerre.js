@@ -2,18 +2,18 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, useNavigate } from "../../../lib/routeur";
 import { animate } from "framer-motion";
 import axios from "axios";
-import { AlertCircle, Bell, CalendarDays, ChevronDown, Clock, FileText, Image as Photo, LayoutDashboard, LogOut, Menu, MessageSquare, Moon, Package, Plus, Search, ShoppingCart, SlidersHorizontal, Sun, Trash2, Users, Wallet, Wrench, X, Zap } from "lucide-react";
+import { AlertCircle, Bell, CalendarDays, ChevronDown, Clock, FileText, Image as Photo, LayoutDashboard, LogOut, Menu, MessageSquare, Moon, Package, Plus, Search, ShoppingCart, SlidersHorizontal, Sun, Trash2, Users, Wallet, Wrench, X } from "lucide-react";
 import { useTheme } from "../../../design/theme";
 import { useNiveau } from "../../../design/niveaux";
 import { FONDS, degrade, garderFond, lireFond } from "./fonds";
 import { Arrivee, Taille, calme } from "./outils";
 import { plan } from "./plans";
+import { boutique } from "../../../data/boutique";
 import { VUES } from "./vues";
 import "./verre.css";
 
-const API = process.env.REACT_APP_BACKEND_URL;
-/** false : simple effet CSS, sans les shaders repris d'un dépôt sans licence (voir LISEZMOI.md). */
-const VERRE_LIQUIDE = true;
+/** false : simple effet CSS. Les shaders repris d'un dépôt sans licence (verre.js, shaders.js) sont retirés : pas d'accord de l'auteur. */
+const VERRE_LIQUIDE = false;
 const NB = 9;
 const APERCUS = [
   { id: "accueil", label: "Accueil", icon: LayoutDashboard, href: "/admin", titre: "", sous: "" },
@@ -70,7 +70,7 @@ function Cote({ page, groupes, badges, user, sortir, ouvert, fermer, depoli, ref
   }, [page, cherche, reveiller]);
   return (
     <aside ref={refCote} id="lg-menu" className={`lg-cote ${depoli ? "est-depoli" : ""} ${ouvert ? "est-ouvert" : ""}`} aria-label="Menu d'administration">
-      <div className="lg-marque"><Link to="/" title="Voir le site"><img src="/assets/logo.svg" alt="Ma Marque, voir le site" height="34" /></Link><span className="lg-badge">Admin</span><button type="button" className="lg-fermer" aria-label="Fermer le menu" onClick={fermer}><X size={20} /></button></div>
+      <div className="lg-marque"><a href={boutique().site || "/"} title="Voir le site"><img src={boutique().logo || "/assets/logo.svg"} alt={`${boutique().nom}, voir le site`} height="34" /></a><span className="lg-badge">Admin</span><button type="button" className="lg-fermer" aria-label="Fermer le menu" onClick={fermer}><X size={20} /></button></div>
       <label className="lg-recherche"><Search size={15} aria-hidden="true" /><input ref={champ} value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Rechercher" aria-label="Rechercher une page de l'administration" onKeyDown={(e) => { if (e.key === "Enter" && vus[0]) { navigate(vus[0].liens[0].href); setTexte(""); fermer(); } if (e.key === "Escape") setTexte(""); }} /><kbd>Ctrl K</kbd></label>
       <nav ref={menu} className="lg-menu" onScroll={() => reveiller(200)}>
         <span ref={blob} className="lg-blob" />
@@ -96,10 +96,10 @@ function useMesure(ref) {
 }
 
 /** L'administration en verre liquide : menu, entête, quatre vues chiffrées, et toutes les pages existantes posées sur la même vitre. */
-export default function CoqueVerre({ page, menu, user, token, sortir, actions, children }) {
+export default function CoqueVerre({ page, menu, user, sortir, actions = {}, children }) {
   const vue = vueDe(page); const forme = vue || "feuille";
   const racine = useRef(null); const feuille = useRef(null); const mur = useRef(null); const cote = useRef(null); const haut = useRef(null); const titre = useRef(null); const vitres = useRef([]); const section = useRef(null);
-  const verre = useRef(null); const lum = useRef(LUMIERE[forme]); const [simple, setSimple] = useState(false);
+  const verre = useRef(null); const lum = useRef(LUMIERE[forme]); const [simple, setSimple] = useState(!VERRE_LIQUIDE);
   const { sombre, basculer } = useTheme(); const niveau = useNiveau();
   const [fond, setFond] = useState(lireFond); const [jours, setJours] = useState(30); const [menuOuvert, setMenuOuvert] = useState(false);
   const [data, setData] = useState(null); const [erreur, setErreur] = useState(false); const [essai, setEssai] = useState(0);
@@ -107,13 +107,13 @@ export default function CoqueVerre({ page, menu, user, token, sortir, actions, c
 
   // ---- les chiffres
   useEffect(() => {
-    if (!token) return undefined;
     const c = new AbortController();
-    const lire = () => axios.get(`${API}/api/admin/tableau?jours=${jours}`, { headers: { Authorization: `Bearer ${token}` }, signal: c.signal }).then((r) => { setData(r.data); setErreur(false); }).catch((e) => { if (!axios.isCancel(e)) setErreur(true); });
+    // cookie de session de Y-COM (même origine) : aucun jeton dans le navigateur
+    const lire = () => axios.get(`/api/dashboard/tableau?jours=${jours}`, { withCredentials: true, signal: c.signal }).then((r) => { setData(r.data); setErreur(false); }).catch((e) => { if (!axios.isCancel(e)) setErreur(true); });
     lire();
     const t = setInterval(() => document.visibilityState === "visible" && lire(), 60000); // les ventes arrivent sans recharger la page
     return () => { c.abort(); clearInterval(t); };
-  }, [token, jours, essai, vue]);
+  }, [jours, essai, vue]);
 
   // ---- où va chaque vitre
   const large = LR >= 1024; const depoli = !large || HR < 720;
@@ -129,24 +129,8 @@ export default function CoqueVerre({ page, menu, user, token, sortir, actions, c
   // ---- le verre
   const aspect = useMemo(() => ({ sombre, fond, plein: window.matchMedia("(prefers-reduced-transparency: reduce)").matches }), [sombre, fond]);
   const aspectVu = useRef(aspect); const aspectPose = useRef(null); aspectVu.current = aspect;
-  useEffect(() => {
-    if (!VERRE_LIQUIDE || niveau === "leger") { setSimple(true); return undefined; }
-    let fini = false; const el = mur.current;
-    creer();
-    async function creer() {
-      try {
-        const { creerVerre } = await import("./verre");
-        if (fini) return;
-        aspectPose.current = aspectVu.current;
-        const v = await creerVerre(feuille.current, el, aspectVu.current, { fini: () => fini, abandon: () => { verre.current?.detruire(); verre.current = null; setSimple(true); } });
-        if (fini) { v?.detruire(); return; }
-        verre.current = v; setSimple(!v);
-        if (v && aspectPose.current !== aspectVu.current) { aspectPose.current = aspectVu.current; v.aspect(aspectVu.current); }
-        if (v) feuille.current.dataset.pret = "";
-      } catch { if (!fini) { el.replaceChildren(); setSimple(true); } }
-    }
-    return () => { fini = true; verre.current?.detruire(); verre.current = null; el.replaceChildren(); };
-  }, [niveau]);
+  // Verre liquide retiré (VERRE_LIQUIDE = false) : le verre reste un effet CSS, à tous les niveaux.
+  useEffect(() => { if (!VERRE_LIQUIDE || niveau === "leger") setSimple(true); }, [niveau]);
   useEffect(() => { if (verre.current && aspectPose.current !== aspect) { aspectPose.current = aspect; verre.current.aspect(aspect); } }, [aspect]);
   useEffect(() => { verre.current?.relever(); });
 
@@ -225,19 +209,18 @@ export default function CoqueVerre({ page, menu, user, token, sortir, actions, c
       {large && reglages}
       <Volet large nom="Actions rapides" classe="lg-puce" bouton={<><SlidersHorizontal size={15} /><span>Actions</span></>}>
         <Link to="/admin/orders" data-ferme className="lg-choix"><ShoppingCart size={16} />Gérer les commandes</Link>
-        <Link to="/admin/appointments" data-ferme className="lg-choix"><Clock size={16} />Rendez-vous</Link>
-        <Link to="/admin/flash-sales" data-ferme className="lg-choix"><Zap size={16} />Ventes Flash</Link>
-        <button type="button" data-ferme className="lg-choix" onClick={actions.rapport}><FileText size={16} />Rapport mensuel PDF</button>
-        <button type="button" data-ferme className="lg-choix" disabled={actions.reparation} onClick={actions.reparer}><Wrench size={16} />{actions.reparation ? "Correction en cours…" : "Réparer les images"}</button>
-        <button type="button" data-ferme className="lg-choix est-danger" onClick={actions.remettreAZero}><Trash2 size={16} />Remettre à zéro</button>
+        <Link to="/admin/products" data-ferme className="lg-choix"><Package size={16} />Gérer les produits</Link>
+        {actions.rapport && <button type="button" data-ferme className="lg-choix" onClick={actions.rapport}><FileText size={16} />Rapport mensuel PDF</button>}
+        {actions.reparer && <button type="button" data-ferme className="lg-choix" disabled={actions.reparation} onClick={actions.reparer}><Wrench size={16} />{actions.reparation ? "Correction en cours…" : "Réparer les images"}</button>}
+        {actions.remettreAZero && <button type="button" data-ferme className="lg-choix est-danger" onClick={actions.remettreAZero}><Trash2 size={16} />Remettre à zéro</button>}
       </Volet>
-      <button type="button" className="lg-puce est-principal" onClick={actions.nouveauProduit}><Plus size={16} />{LR < 380 ? "Produit" : "Ajouter un produit"}</button>
+      {actions.nouveauProduit && <button type="button" className="lg-puce est-principal" onClick={actions.nouveauProduit}><Plus size={16} />{LR < 380 ? "Produit" : "Ajouter un produit"}</button>}
     </>
   );
 
   return (
     <div ref={racine} className="lg" data-verre={simple ? "simple" : "liquide"} data-forme={forme} onClickCapture={appuyer} style={{ "--lg-fond": degrade(fond, sombre), "--marge": `${marge}px`, "--gauche": `${gauche}px`, "--haut": `${entete}px` }}>
-      {!large && <div className="lg-barre-mobile est-depoli"><button type="button" className="lg-rond" aria-label="Ouvrir le menu" aria-expanded={menuOuvert} aria-controls="lg-menu" onClick={() => setMenuOuvert(true)}><Menu size={20} /></button><Link to="/admin"><img src="/assets/logo.svg" alt="Ma Marque, tableau de bord" height="30" /></Link><div className="lg-outils">{reglages}</div></div>}
+      {!large && <div className="lg-barre-mobile est-depoli"><button type="button" className="lg-rond" aria-label="Ouvrir le menu" aria-expanded={menuOuvert} aria-controls="lg-menu" onClick={() => setMenuOuvert(true)}><Menu size={20} /></button><Link to="/admin"><img src={boutique().logo || "/assets/logo.svg"} alt={`${boutique().nom}, tableau de bord`} height="30" /></Link><div className="lg-outils">{reglages}</div></div>}
       {!large && menuOuvert && <div className="lg-ombre" onClick={() => setMenuOuvert(false)} />}
       <div ref={feuille} className="lg-page" style={vue ? { height: Math.max(HR, entete + p.hauteur + 16) } : undefined}>
         <div ref={mur} className="lg-mur" aria-hidden="true" />

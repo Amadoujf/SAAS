@@ -1,6 +1,6 @@
 /** Fonds derrière le verre : huit couleurs par thème (feuilles pliées dessinées par le shader). */
 export const FONDS = [
-  { id: "marque", nom: "Ma Marque", sombre: ["#050d24", "#0c1b48", "#1b4a9c", "#62a7ea", "#14306f", "#1f62b5", "#7fc0f5", "#081433"], clair: ["#eef5fc", "#c3ddf6", "#93c3f0", "#dcecfb", "#aed2f5", "#cfe3f8", "#ffffff", "#f4f8fc"] },
+  { id: "marque", nom: "Bleu Y-COM", sombre: ["#050d24", "#0c1b48", "#1b4a9c", "#62a7ea", "#14306f", "#1f62b5", "#7fc0f5", "#081433"], clair: ["#eef5fc", "#c3ddf6", "#93c3f0", "#dcecfb", "#aed2f5", "#cfe3f8", "#ffffff", "#f4f8fc"] },
   { id: "lagune", nom: "Lagune", sombre: ["#02161c", "#04485a", "#0896a6", "#3fe0c5", "#0f7fd0", "#1c49c8", "#38c8e8", "#062c4a"], clair: ["#dcf5f2", "#a4e6df", "#74d8d4", "#c4f5dc", "#9fd8fa", "#a9c4fb", "#b6f0f5", "#dcecfb"] },
   { id: "braise", nom: "Téranga", sombre: ["#1a0610", "#6b1230", "#cf3046", "#f0702c", "#e89a3c", "#d23a74", "#7a2bc4", "#2a0d3e"], clair: ["#fff0e4", "#ffd0b0", "#ffb08c", "#ffe0a0", "#fff0c4", "#ffb8c8", "#e2c0f8", "#fbe4ee"] },
   { id: "graphite", nom: "Graphite", sombre: ["#08090c", "#1d222c", "#465062", "#8f9db3", "#2b3547", "#5d6f8c", "#a9b6c9", "#141922"], clair: ["#eef1f5", "#cfd7e2", "#b2bfd0", "#e6ebf2", "#c2ccda", "#d6deea", "#a9b8cc", "#f2f5f9"] },

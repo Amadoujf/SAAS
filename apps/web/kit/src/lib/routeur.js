@@ -20,17 +20,19 @@ const CORRESPONDANCES = [
   [/^\/livraison(?=$|[?#])/, "/commander"],
   [/^\/admin\/orders/, "/dashboard/commandes"],
   [/^\/admin\/products/, "/dashboard/produits"],
+  [/^\/admin\/apercu-(clients|finances|produits)/, (_, v) => `/dashboard/apercu/${v}`],
   [/^\/admin\/(reviews|flash-sales|appointments)/, "/dashboard"],
-  [/^\/admin(?=$|[/?#])/, "/dashboard"],
+  [/^\/admin(?=$|[?#])/, "/dashboard/apercu"],
+  [/^\/admin(?=\/)/, "/dashboard"],
 ];
 export function versYcom(chemin) {
   for (const [motif, cible] of CORRESPONDANCES) if (motif.test(chemin)) return chemin.replace(motif, cible);
   return chemin;
 }
 
-/** Pages servies par le kit (accueil et fiche produit). Pour toute autre page, la page
+/** Pages servies par le kit (accueil, fiche produit, aperçus du tableau de bord). Pour toute autre page, la page
  *  est rechargée : le kit et ses styles ne restent jamais actifs sur une page de Y-COM. */
-const pageDuKit = (chemin) => chemin === "/" || /^\/product\//.test(chemin) || /^[?#]/.test(chemin);
+const pageDuKit = (chemin) => chemin === "/" || /^\/product\//.test(chemin) || /^\/dashboard\/apercu(?=$|[/?#])/.test(chemin) || /^[?#]/.test(chemin);
 
 export const Link = forwardRef(function Link({ to, replace, state: _state, ...props }, ref) {
   const href = versYcom((typeof to === "string" ? to : `${to?.pathname ?? ""}${to?.search ?? ""}${to?.hash ?? ""}`) || "/");

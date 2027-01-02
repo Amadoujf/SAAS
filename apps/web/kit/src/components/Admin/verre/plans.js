@@ -1,34 +1,48 @@
-/** Où se pose chaque vitre. Bureau : la grille du modèle, étirée à l'écran. Tablette : deux colonnes. Mobile : une. */
+/**
+ * Où se pose chaque vitre. Mise en page propre à Y-COM (distincte du modèle d'origine) :
+ * - bureau, accueil et clientèle : les quatre indicateurs en colonne à gauche, les graphiques à droite ;
+ * - bureau, produits : les graphiques en haut, les quatre vedettes en bas ;
+ * - bureau, finances : les indicateurs 2 × 2 à gauche, la comparaison à droite ;
+ * - tablette : deux colonnes ; téléphone : une.
+ * L'ordre des vitres (0-3 indicateurs, puis les cartes) ne change pas : vues.js reste valable.
+ */
 const G = 14;
-/** Rangée(s) du modèle : x et largeur en parts de 1160, y et hauteur en parts de la hauteur libre. */
-const quatre = (h) => [0, 1, 2, 3].map((i) => ({ x: i * 293.5, w: 279.5, y: 0, h }));
-const MODELE = {
-  accueil: { tuile: 118, haut: 306, bas: 246, cartes: [...quatre("tuile"), { x: 0, w: 740, r: 1 }, { x: 754, w: 406, r: 1 }, { x: 0, w: 520, r: 2 }, { x: 534, w: 300, r: 2 }, { x: 848, w: 312, r: 2 }] },
-  clients: { tuile: 118, haut: 326, bas: 226, cartes: [...quatre("tuile"), { x: 0, w: 740, r: 1 }, { x: 754, w: 406, r: 1 }, { x: 0, w: 452, r: 2 }, { x: 466, w: 286, r: 2 }, { x: 766, w: 394, r: 2 }] },
-  produits: { tuile: 352, haut: 332, cartes: [...quatre("tuile"), { x: 0, w: 540, r: 1 }, { x: 554, w: 330, r: 1 }, { x: 898, w: 262, r: 1 }] },
+/** Proportions des cartes de droite, rangée par rangée (parts relatives). */
+const BUREAU = {
+  accueil: { haut: 0.56, r1: [62, 38], r2: [44, 26, 30] },
+  clients: { haut: 0.6, r1: [64, 36], r2: [38, 24, 38] },
 };
 const PETIT = { // moitié (deux par ligne) et hauteur, dans l'ordre des vitres ; `ordre` : ordre de lecture
-  accueil: { t: [1, 116], h: [[0, 300], [0, 306], [0, 262], [0, 250], [0, 262]] },
+  accueil: { t: [1, 116], h: [[0, 300], [0, 306], [0, 262], [0, 250], [0, 262]], ordre: [0, 1, 2, 3, 5, 4, 6, 7, 8] },
   clients: { t: [1, 116], h: [[0, 340], [0, 330], [0, 230], [0, 206], [0, 226]] },
-  finances: { t: [1, 176], h: [[0, 350], [0, 306], [0, 262], [0, 300]], ordre: [4, 0, 1, 2, 3, 6, 7, 5] },
-  produits: { t: [0, 356], h: [[0, 320], [0, 316], [0, 270]] },
+  finances: { t: [1, 176], h: [[0, 350], [0, 306], [0, 262], [0, 300]], ordre: [0, 1, 2, 3, 4, 5, 6, 7] },
+  produits: { t: [0, 356], h: [[0, 320], [0, 316], [0, 270]], ordre: [4, 5, 6, 0, 1, 2, 3] },
 };
+
+/** Répartit `parts` sur la largeur `L` à partir de `x0`, gouttières de 14 px. */
+const rang = (parts, x0, L) => { const libre = L - (parts.length - 1) * G; const total = parts.reduce((s, p) => s + p, 0); let x = x0; return parts.map((p) => { const w = (libre * p) / total; const r = { x, w }; x += w + G; return r; }); };
 
 export function plan(vue, L, H) {
   if (vue === "feuille") return { hauteur: H, vitres: [{ x: 0, y: 0, w: L, h: H }] };
   if (L >= 900) {
-    const k = L / 1160; const place = Math.max(608, H);
+    const place = Math.max(608, H);
     if (vue === "finances") {
-      const h1 = Math.round((place - G) * 0.57); const t = (h1 - G) / 2; const bas = { y: h1 + G, h: place - h1 - G }; const w = 166 * k; const x2 = L - w; const x1 = x2 - G - w;
-      const l1 = (L - 2 * G) * 0.33; const l3 = (L - 2 * G) * 0.31; const l2 = L - 2 * G - l1 - l3;
-      return { hauteur: place, vitres: [[x1, 0], [x2, 0], [x1, t + G], [x2, t + G]].map(([x, y]) => ({ x, y, w, h: t })).concat([{ x: 0, y: 0, w: x1 - G, h: h1 }, { x: l1 + l2 + 2 * G, w: l3, ...bas }, { x: 0, w: l1, ...bas }, { x: l1 + G, w: l2, ...bas }]) };
+      const h1 = Math.round((place - G) * 0.57); const t = (h1 - G) / 2; const w = Math.max(170, L * 0.15); const bas = { y: h1 + G, h: place - h1 - G };
+      const tuiles = [[0, 0], [w + G, 0], [0, t + G], [w + G, t + G]].map(([x, y]) => ({ x, y, w, h: t }));
+      const grand = { x: 2 * (w + G), y: 0, w: L - 2 * (w + G), h: h1 };
+      const [r5, r6, r7] = rang([31, 33, 36], 0, L); // Repères, Rayons, Semaines
+      return { hauteur: place, vitres: [...tuiles, grand, { ...r5, ...bas }, { ...r6, ...bas }, { ...r7, ...bas }] };
     }
-    const m = MODELE[vue]; const fixe = m.bas ? m.tuile : Math.round((place - G) * 0.515); const reste = place - fixe - (m.bas ? 2 : 1) * G; const h1 = m.bas ? Math.round((reste * m.haut) / (m.haut + m.bas)) : reste;
-    // les gouttières restent à 14 px : seules les vitres s'étirent
-    const rang = (cs) => { const libre = L - (cs.length - 1) * G; const total = cs.reduce((s, c) => s + c.w, 0); let x = 0; return cs.map((c) => { const w = (libre * c.w) / total; const r = { x, w }; x += w + G; return r; }); };
-    const r = [m.cartes.slice(0, 4), m.cartes.filter((c) => c.r === 1), m.cartes.filter((c) => c.r === 2)];
-    const y = [0, fixe + G, fixe + h1 + 2 * G]; const h = [fixe, h1, place - fixe - h1 - 2 * G];
-    return { hauteur: place, vitres: r.flatMap((cs, i) => rang(cs).map((c) => ({ ...c, y: y[i], h: h[i] }))) };
+    if (vue === "produits") {
+      const h1 = Math.round((place - G) * 0.46); const bas = place - h1 - G;
+      const vedettes = rang([1, 1, 1, 1], 0, L).map((c) => ({ ...c, y: h1 + G, h: bas }));
+      const cartes = rang([46, 30, 24], 0, L).map((c) => ({ ...c, y: 0, h: h1 }));
+      return { hauteur: place, vitres: [...vedettes, ...cartes] };
+    }
+    const m = BUREAU[vue]; const col = Math.max(230, L * 0.21); const x0 = col + G; const reste = L - x0;
+    const t = (place - 3 * G) / 4; const h1 = Math.round((place - G) * m.haut); const h2 = place - h1 - G;
+    const tuiles = [0, 1, 2, 3].map((i) => ({ x: 0, y: i * (t + G), w: col, h: t }));
+    return { hauteur: place, vitres: [...tuiles, ...rang(m.r1, x0, reste).map((c) => ({ ...c, y: 0, h: h1 })), ...rang(m.r2, x0, reste).map((c) => ({ ...c, y: h1 + G, h: h2 }))] };
   }
   const g = L < 640 ? 12 : G; const p = PETIT[vue]; const large = L >= 640;
   const tailles = [p.t, p.t, p.t, p.t, ...p.h]; const vitres = []; let y = 0; let gauche = null;

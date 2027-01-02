@@ -194,7 +194,7 @@ export default async function DashboardHome(props: { searchParams: Promise<{ per
   }
 
   const period: DashboardPeriod = isDashboardPeriod(searchParams.periode) ? searchParams.periode : "month";
-  const { insights, setup, demo, stats } = await withTenant(membership.tenantId, async (tx) => {
+  const { insights, setup, demo, stats, vague } = await withTenant(membership.tenantId, async (tx) => {
     const tenantId = membership.tenantId;
     const [insights, products, zones, wallets, orders, tenant, stats] = await Promise.all([
       getDashboardInsights(tx, tenantId, period),
@@ -202,10 +202,11 @@ export default async function DashboardHome(props: { searchParams: Promise<{ per
       tx.deliveryZone.count({ where: { tenantId, isActive: true } }),
       tx.paymentProviderConfig.count({ where: { tenantId, isEnabled: true, accountNumber: { not: null } } }),
       tx.order.count({ where: { tenantId } }),
-      tx.tenant.findUnique({ where: { id: tenantId }, select: { isDemo: true } }),
+      tx.tenant.findUnique({ where: { id: tenantId }, select: { isDemo: true, branding: true } }),
       planHasFeature(tx, tenantId, "statistics"),
     ]);
-    return { insights, setup: { products, zones, wallets, orders }, demo: tenant?.isDemo === true, stats };
+    const vague = (tenant?.branding as { templatePreference?: string } | null)?.templatePreference === "vague";
+    return { insights, setup: { products, zones, wallets, orders }, demo: tenant?.isDemo === true, stats, vague };
   });
 
   const steps = [
@@ -227,6 +228,7 @@ export default async function DashboardHome(props: { searchParams: Promise<{ per
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
           <PeriodSelect value={period} className="sm:w-56" />
+          {vague && membership.permissions.includes("orders.view") && <ButtonLink href="/dashboard/apercu" variant="secondary" className="rounded-lg"><IconChart size={18} /> Aperçu Vague</ButtonLink>}
           <ButtonLink href="/dashboard/produits/nouveau" variant="royal" className="hidden rounded-lg px-6 sm:inline-flex"><IconPlus size={20} /> Ajouter un produit</ButtonLink>
         </div>
       </div>
