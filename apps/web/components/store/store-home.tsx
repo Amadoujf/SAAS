@@ -9,6 +9,9 @@ import { ProductCard, type StoreProductCard } from "./product-card";
 import { EditorialHero, MarketHero, type SlideProduct } from "./hero-carousel";
 import { FeaturedProducts } from "./featured-products";
 import { Reveal } from "./reveal";
+import { headers } from "next/headers";
+import VagueClient from "@/kit/src/VagueClient";
+import { vagueBoutique } from "@/lib/vague/boutique";
 
 const ICONS = {
   truck: IconTruck, box: IconBox, card: IconCard, phone: IconPhone, shield: IconShield,
@@ -174,6 +177,11 @@ function EditorialHome({ store, content, featured, slideProducts }: { store: Sto
 /** Accueil d'une boutique sans site publié depuis l'éditeur : la composition du
  *  template choisi, alimentée par les contenus mis en avant de l'entreprise. */
 export async function StoreHome({ store }: { store: StoreContext }) {
+  // Modèle « Vague » : le site du kit (vague WebGL, panier animé), rendu dans le navigateur.
+  if (store.layout === "vague") {
+    const host = (await headers()).get("host") ?? "";
+    return <VagueClient page="accueil" boutique={await vagueBoutique(store, host)} />;
+  }
   const data = await loadHome(store);
   return (
     <StoreShell store={store}>

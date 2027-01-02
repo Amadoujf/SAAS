@@ -1,5 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Kit « Vague » (kit/src/) : il appelle `${process.env.REACT_APP_BACKEND_URL}/api/…`. Dans
+  // Y-COM, l'API est à la même adresse que le site : chaîne vide = adresses relatives.
+  // Aucun secret ici (valeur publique, inscrite dans le code envoyé au navigateur).
+  env: { REACT_APP_BACKEND_URL: "" },
+  // Le kit est vérifié par le lint comme le reste du code.
+  eslint: { dirs: ["app", "components", "lib", "kit"] },
   // Les packages du monorepo sont écrits en TypeScript source (pas de build séparé en
   // Phase 0) : Next.js doit donc les transpiler lui-même — voir docs/10-structure-dossiers.md.
   transpilePackages: [

@@ -14,7 +14,8 @@ const LAYOUT_NAMES = { market: "catalogue", editorial: "éditoriale", sculptural
  */
 
 const STYLE_GUIDE = [
-  ...STORE_TEMPLATES.map((t) => `- ${t.slug} : ${t.name} — ${t.tagline} (mise en page ${LAYOUT_NAMES[t.layout]})`),
+  // « Vague » n'est pas composé de sections : l'assistant ne le propose pas (choix manuel).
+  ...STORE_TEMPLATES.filter((t) => t.layout !== "vague").map((t) => `- ${t.slug} : ${t.name} — ${t.tagline} (mise en page ${LAYOUT_NAMES[t.layout as keyof typeof LAYOUT_NAMES]})`),
   "- braise : Braise — style métier de la restauration (RÉSERVÉ aux restaurants)",
   "- piste : Piste — style métier de l'automobile (RÉSERVÉ aux concessions)",
   "- preau : Préau — style métier de l'enseignement (RÉSERVÉ aux écoles et centres de formation)",

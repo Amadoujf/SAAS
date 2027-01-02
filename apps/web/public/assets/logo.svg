@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="83" viewBox="0 0 320 83" role="img" aria-label="Y-COM">
+  <title>Y-COM</title>
+  <g fill="#0E2452">
+    <path transform="translate(4 6) scale(1.8)" d="M3 5.2h13.4v1.9h-3.1l8.3 12.4 6.9-12.4h-3.2V5.2H37v1.9h-2.6L23.4 24.9V33h3.6v1.9H13.4V33h3.6v-8.2L7.2 7.1H3z"/>
+    <text x="72" y="66" font-family="Georgia, 'Times New Roman', serif" font-size="50" letter-spacing="-0.5">-COM</text>
+  </g>
+</svg>

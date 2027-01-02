@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.128.0",
+    "@radix-ui/react-dialog": "^1.1.15",
     "@yamacommerce/auth": "workspace:*",
     "@yamacommerce/billing": "workspace:*",
     "@yamacommerce/database": "workspace:*",
@@ -22,7 +23,11 @@
     "@yamacommerce/queue": "workspace:*",
     "@yamacommerce/storage": "workspace:*",
     "@yamacommerce/templates": "workspace:*",
+    "axios": "^1.6.7",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.1.0",
     "framer-motion": "^11.15.0",
+    "lucide-react": "^0.577.0",
     "next": "15.5.28",
     "next-auth": "5.0.0-beta.32",
     "qrcode": "1.5.4",
@@ -30,6 +35,9 @@
     "react-dom": "^19.2.0",
     "server-only": "^0.0.1",
     "sharp": "0.35.5",
+    "sonner": "^1.7.4",
+    "tailwind-merge": "^2.2.1",
+    "tailwindcss-animate": "^1.0.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {

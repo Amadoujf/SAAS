@@ -1,0 +1,38 @@
+/* Ajout au panier : les trois visages du bouton sont superposés, sa taille ne change jamais. */
+.y-bp { position: relative; display: inline-grid !important; grid-template-columns: minmax(0, 1fr); align-items: center; justify-items: center; transition: background .35s linear, color .35s linear, box-shadow .35s linear, border-color .35s linear; }
+.y-bp[data-etat="ajoute"] { background: #15803d !important; border-color: #15803d !important; color: #fff !important; box-shadow: 0 12px 26px -10px rgb(21 128 61 / .6) !important; }
+.y-bp-vue { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; white-space: nowrap; transition: opacity .32s cubic-bezier(.22, 1, .36, 1), transform .32s cubic-bezier(.22, 1, .36, 1), filter .32s linear, visibility 0s; }
+.y-bp-vue > svg, .y-bp-sac > svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.y-bp-sac { display: inline-flex; }
+.y-bp:not([data-etat="repos"]) [data-vue="repos"], .y-bp[data-etat="ajoute"] [data-vue="envoi"] { opacity: 0; visibility: hidden; transform: translateY(-12px); filter: blur(4px); transition: opacity .16s, transform .16s, filter .16s, visibility 0s .16s; }
+.y-bp[data-etat="repos"] [data-vue="envoi"], .y-bp:not([data-etat="ajoute"]) [data-vue="ajoute"] { opacity: 0; visibility: hidden; transform: translateY(12px); filter: blur(4px); transition: opacity .16s, transform 0s .16s, filter .16s, visibility 0s .16s; }
+.y-bp[data-etat="envoi"] { cursor: progress; }
+.y-bp[data-etat="envoi"] .y-bp-sac { animation: y-bp-sautille .5s ease-in-out infinite; }
+@keyframes y-bp-sautille { 50% { transform: translateY(-4px) rotate(-8deg); } }
+.y-bp-coche { display: grid; place-items: center; width: 1.375rem; height: 1.375rem; flex: none; border-radius: 50%; background: rgb(255 255 255 / .25); }
+.y-bp-coche svg { width: .875rem; height: .875rem; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.y-bp-coche path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.y-bp[data-etat="ajoute"] .y-bp-coche path { stroke-dashoffset: 0; transition: stroke-dashoffset .42s cubic-bezier(.65, 0, .35, 1) .08s; }
+
+.y-envol { position: fixed; inset: 0; z-index: 200; overflow: hidden; pointer-events: none; contain: strict; }
+.y-envol > * { position: absolute; }
+.y-envol-photo { max-width: none; border-radius: 22px; background: #fff; box-shadow: 0 18px 34px -8px rgb(12 27 72 / .4); will-change: transform, opacity; }
+.y-envol-photo--detouree { border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 18px 18px rgb(12 27 72 / .3)); }
+.y-envol-photo--goutte { border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 8%, #a9dcff 18%, #62a7ea 52%, #1f62b5); }
+.y-envol-onde { width: 44px; height: 44px; margin: -22px; border: 2px solid #62a7ea; border-radius: 50%; }
+.y-envol-eclat { width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #62a7ea; box-shadow: 0 0 6px rgb(98 167 234 / .7); }
+.y-envol-eclat-0 { width: 7px; height: 7px; margin: -3.5px; background: radial-gradient(circle at 35% 30%, #fff, #f2ea1e); box-shadow: 0 0 7px rgb(242 234 30 / .8); }
+[data-manque] { border-radius: .75rem; outline: 2px solid #62a7ea; outline-offset: 8px; box-shadow: 0 0 0 14px rgb(98 167 234 / .16); }
+
+/* Mini-panier : il tombe du sac, comme une goutte. */
+.y-ajout { position: absolute; z-index: 60; top: calc(100% + 10px); right: max(var(--y-bord, 1rem), calc((100vw - var(--y-largeur, 1280px)) / 2)); width: min(22rem, calc(100vw - 2rem)); padding: 1rem; border: 1px solid rgb(var(--y-trait)); border-radius: 1.375rem; background: rgb(var(--y-surface)); color: rgb(var(--y-texte)); box-shadow: 0 24px 60px -18px rgb(12 27 72 / .45), 0 8px 18px -8px rgb(12 27 72 / .2); transform-origin: calc(100% - 2.5rem) 0; animation: y-ajout-tombe .5s linear(0, .34 14%, .82 32%, 1.03 47%, 1.045 57%, 1.01 76%, 1); }
+@keyframes y-ajout-tombe { from { opacity: 0; transform: translateY(-14px) scale(.86); } }
+.y-ajout[data-sort] { opacity: 0; transform: translateY(-8px) scale(.95); transition: opacity .18s, transform .18s; }
+.y-ajout-photo[hidden] { display: none; }
+.y-ajout-photo { width: 3.75rem; height: 3.75rem; border-radius: 1rem; object-fit: contain; padding: .25rem; background: linear-gradient(160deg, #fff, #cfe4f9); }
+@media (max-width: 639px) { .y-ajout { right: 1rem; } }
+
+.y-pastille-chiffre { display: inline-block; animation: y-pastille-roule .32s cubic-bezier(.22, 1.4, .4, 1); }
+@keyframes y-pastille-roule { from { transform: translateY(14px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .y-bp *, .y-ajout, .y-pastille-chiffre { animation: none !important; transition: none !important; } }
+html[data-mouvement="reduit"] :is(.y-bp *, .y-ajout, .y-pastille-chiffre) { animation: none !important; transition: none !important; }

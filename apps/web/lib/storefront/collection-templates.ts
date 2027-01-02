@@ -42,3 +42,24 @@ export const STUDIO_TOKENS: DesignTokens = {
     accentSecondary: "#0B0B0F",
   },
 };
+
+/** « Vague » : boutique liquide et immersive (kit repris dans kit/src/), aux couleurs de
+ *  Y-COM — mêmes valeurs que kit/src/design/tokens.js. */
+export const VAGUE_TOKENS: DesignTokens = {
+  ...COMMERCE_MODERNE_DESIGN_TOKENS,
+  colors: {
+    ...COMMERCE_MODERNE_DESIGN_TOKENS.colors,
+    primary: "#0E2452",
+    secondary: "#0C3DBA",
+    background: "#F7F2EA",
+    surface: "#FFFFFF",
+    surfaceMuted: "#EEE6D9",
+    textPrimary: "#0E2452",
+    textSecondary: "#4A536C",
+    textMuted: "#4A536C",
+    border: "#EEE6D9",
+    accentPrimary: "#0C3DBA",
+    accentSecondary: "#8FA9EE",
+  },
+  animation: { ...COMMERCE_MODERNE_DESIGN_TOKENS.animation, level: "immersive" },
+};

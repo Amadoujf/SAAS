@@ -5,7 +5,7 @@ import { LUXURY_MINIMAL_DESIGN_TOKENS } from "@/lib/demo/luxury-minimal-template
 import { MARKETPLACE_DESIGN_TOKENS } from "@/lib/demo/marketplace-template";
 import { DAKAR_DISTRIBUTION_DESIGN_TOKENS } from "@/lib/demo/dakar-distribution-pro-template";
 import { ATELIER_NAYA_TOKENS, SUNU_MARCHE_TOKENS } from "./commerce-templates";
-import { SOCLE_TOKENS, STUDIO_TOKENS } from "./collection-templates";
+import { SOCLE_TOKENS, STUDIO_TOKENS, VAGUE_TOKENS } from "./collection-templates";
 
 /** Directions artistiques disponibles à l'onboarding — les design tokens COMPLETS
  *  des 5 templates du projet. Choisir un style applique immédiatement ses couleurs,
@@ -13,7 +13,7 @@ import { SOCLE_TOKENS, STUDIO_TOKENS } from "./collection-templates";
  *  tant qu'aucun site n'est publié depuis l'éditeur. */
 /** `layout` : composition de la page d'accueil de la boutique — « market » (univers,
  *  grandes sélections) ou « editorial » (grand titre, compositions asymétriques). */
-export type StoreLayout = "market" | "editorial" | "sculptural" | "studio";
+export type StoreLayout = "market" | "editorial" | "sculptural" | "studio" | "vague";
 
 /** Cadre de page choisi par une direction artistique (en-tête, cartes produits, pied de
  *  page) : « editorial » (nom centré, photographie, sérif), « sculptural » (produit sur
@@ -39,6 +39,7 @@ export const STORE_TEMPLATES: { slug: string; name: string; tagline: string; lay
   { slug: "dakar-distribution-pro", name: "Pro", tagline: "Grossiste & B2B", layout: "market", tokens: DAKAR_DISTRIBUTION_DESIGN_TOKENS },
   { slug: "socle", name: "Socle", tagline: "Pierre & lumière, pièces sculpturales", layout: "sculptural", tokens: SOCLE_TOKENS },
   { slug: "studio", name: "Studio", tagline: "Contemporain, aplats de couleur", layout: "studio", tokens: STUDIO_TOKENS },
+  { slug: "vague", name: "Vague", tagline: "Liquide & immersif", layout: "vague", tokens: VAGUE_TOKENS },
 ];
 
 export function templateLayout(slug: string | null | undefined): StoreLayout {

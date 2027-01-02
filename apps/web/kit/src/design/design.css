@@ -1,0 +1,222 @@
+/* Design system 2027 : composants. Aucune valeur en dur, tout vient de tokens.js (variables --y-…). */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("./polices/archivo-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 100% 125%;
+  font-display: swap;
+}
+/* Police de secours, calée sur la largeur mesurée d'Archivo : la page ne bouge pas quand Archivo arrive. */
+@font-face { font-family: "Archivo repli"; font-stretch: 100% 103%; font-weight: 400 500; size-adjust: 98%; src: local("Arial"), local("Roboto"); }
+@font-face { font-family: "Archivo repli"; font-stretch: 100% 103%; font-weight: 600 700; size-adjust: 95%; src: local("Arial Bold"), local("Roboto Bold"); }
+@font-face { font-family: "Archivo repli"; font-stretch: 104% 109%; font-weight: 600 700; size-adjust: 101.5%; src: local("Arial Bold"), local("Roboto Bold"); }
+@font-face { font-family: "Archivo repli"; font-stretch: 110% 115%; font-weight: 600 700; size-adjust: 108%; src: local("Arial Bold"), local("Roboto Bold"); }
+@font-face { font-family: "Archivo repli"; font-stretch: 116% 120%; font-weight: 600 700; size-adjust: 114.5%; src: local("Arial Bold"), local("Roboto Bold"); }
+@font-face { font-family: "Archivo repli"; font-stretch: 121% 125%; font-weight: 600 700; size-adjust: 119%; src: local("Arial Bold"), local("Roboto Bold"); }
+
+.y-page {
+  background: rgb(var(--y-fond));
+  color: rgb(var(--y-texte));
+  font-family: "Archivo", "Archivo repli", system-ui, sans-serif;
+  min-height: 100vh;
+}
+.y-largeur { max-width: calc(var(--y-largeur) + 2 * var(--y-bord)); margin-inline: auto; padding-inline: var(--y-bord); }
+
+.y-page :focus-visible, .y-focus:focus-visible {
+  outline: 3px solid rgb(var(--y-repere));
+  outline-offset: 3px;
+}
+
+/* ---- Boutons ---- */
+.y-bouton {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: .625rem;
+  min-height: 3rem; padding: .625rem 1.375rem;
+  border: 1px solid transparent; border-radius: var(--y-rayon-commande);
+  font-family: inherit; font-size: 1rem; font-weight: 620; font-stretch: 106%; line-height: 1.2; text-align: center;
+  text-decoration: none; cursor: pointer; touch-action: manipulation;
+  transition: transform var(--y-retour) var(--y-passage), background-color var(--y-retour) linear;
+}
+.y-bouton svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.y-bouton:active:not(:disabled) { transform: scale(.97); }
+.y-bouton:disabled { cursor: not-allowed; background: rgb(var(--y-creux)); color: rgb(var(--y-texte-doux)); border-color: rgb(var(--y-trait)); box-shadow: none; }
+.y-bouton--grand { min-height: 3.5rem; padding-inline: clamp(1.125rem, 5vw, 1.75rem); font-size: 1.0625rem; }
+.y-bouton--large { width: 100%; }
+
+.y-bouton--achat { background: rgb(var(--y-achat)); color: rgb(var(--y-sur-achat)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .7), inset 0 -2px 0 rgb(12 27 72 / .12), var(--y-plan-1); }
+.y-bouton--principal { background: rgb(var(--y-structure)); color: rgb(var(--y-sur-structure)); }
+.y-bouton--contour { border-color: rgb(var(--y-contour)); color: rgb(var(--y-texte)); background: rgb(var(--y-surface)); }
+.y-bouton--discret { color: rgb(var(--y-texte)); background: transparent; padding-inline: .875rem; }
+@media (hover: hover) {
+  .y-bouton--achat:hover:not(:disabled) { background: rgb(var(--y-achat-survol)); }
+  .y-bouton--principal:hover:not(:disabled) { background: rgb(var(--y-structure) / .88); }
+  .y-bouton--contour:hover:not(:disabled), .y-bouton--discret:hover:not(:disabled) { background: rgb(var(--y-lumiere) / .16); }
+}
+/* Attente : le libellé garde sa place, le bouton ne change pas de taille. */
+.y-bouton[aria-busy="true"] { cursor: progress; }
+.y-bouton[aria-busy="true"] > .y-bouton-libelle { opacity: 0; }
+.y-bouton-libelle { display: inline-flex; align-items: center; gap: .625rem; }
+.y-attente { position: absolute; width: 1.375rem; height: 1.375rem; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: y-tour .8s linear infinite; }
+@keyframes y-tour { to { transform: rotate(1turn); } }
+
+/* ---- Champs ---- */
+.y-champ { display: grid; gap: .375rem; }
+.y-champ label { font-weight: 600; font-size: .9375rem; }
+.y-saisie {
+  width: 100%; min-height: 3rem; padding: .625rem .875rem;
+  background: rgb(var(--y-surface)); color: rgb(var(--y-texte));
+  border: 1px solid rgb(var(--y-contour)); border-radius: var(--y-rayon-commande);
+  font: inherit; font-size: 1rem; /* sous 16 px, l'iPhone zoome tout seul */
+}
+.y-saisie::placeholder { color: rgb(var(--y-texte-doux)); opacity: 1; }
+.y-saisie[aria-invalid="true"] { border-color: rgb(var(--y-erreur)); box-shadow: inset 0 0 0 1px rgb(var(--y-erreur)); }
+
+.y-choix { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.y-choix legend { float: left; width: 100%; font-weight: 600; font-size: .9375rem; margin-bottom: .5rem; }
+.y-choix-option { position: relative; display: inline-flex; }
+.y-choix-option input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.y-choix-option span {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: .5rem 1rem;
+  border: 1px solid rgb(var(--y-contour)); border-radius: var(--y-rayon-commande);
+  background: rgb(var(--y-surface)); font-weight: 560; font-size: .9375rem;
+  transition: background-color var(--y-retour) linear, color var(--y-retour) linear;
+}
+.y-choix-option input:checked + span { background: rgb(var(--y-structure)); color: rgb(var(--y-sur-structure)); border-color: rgb(var(--y-structure)); }
+.y-choix-option input:focus-visible + span { outline: 3px solid rgb(var(--y-repere)); outline-offset: 3px; }
+.y-choix-option input:disabled { cursor: not-allowed; }
+.y-choix-option input:disabled + span { background: rgb(var(--y-creux)); color: rgb(var(--y-texte-doux)); text-decoration: line-through; }
+
+/* ---- Verre : barres posées sur le contenu, jamais les cartes ---- */
+.y-verre { background: rgb(var(--y-surface) / .94); border-color: rgb(var(--y-trait)); }
+:root:not([data-niveau="leger"]) .y-verre { background: rgb(var(--y-surface) / .74); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); }
+
+/* ---- Attente de contenu ---- */
+.y-squelette { background: rgb(var(--y-creux)); border-radius: var(--y-rayon-commande); animation: y-souffle 1.6s var(--y-passage) infinite alternate; }
+@keyframes y-souffle { to { opacity: .5; } }
+
+/* ---- Fenêtre ---- */
+.y-voile { position: fixed; inset: 0; z-index: 60; background: rgb(5 13 36 / .6); animation: y-fondu var(--y-transition) linear; }
+.y-fenetre {
+  position: fixed; z-index: 61; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow: auto; overscroll-behavior: contain;
+  background: rgb(var(--y-surface)); color: rgb(var(--y-texte)); font-family: "Archivo", "Archivo repli", system-ui, sans-serif;
+  border-radius: var(--y-rayon-panneau) var(--y-rayon-panneau) 0 0; padding: 1.5rem; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  box-shadow: var(--y-plan-3); animation: y-monte var(--y-transition) var(--y-arrivee);
+}
+@media (min-width: 640px) {
+  .y-fenetre { inset: 0; margin: auto; width: min(30rem, calc(100vw - 2rem)); height: fit-content; border-radius: var(--y-rayon-panneau); padding: 2rem; }
+}
+.y-fenetre-pied { position: sticky; bottom: -1.5rem; z-index: 1; display: flex; gap: .625rem; margin: 1.5rem -1.5rem calc(-1.5rem - env(safe-area-inset-bottom)); padding: 1rem 1.5rem calc(1rem + env(safe-area-inset-bottom)); background: rgb(var(--y-surface)); border-top: 1px solid rgb(var(--y-trait)); }
+@media (min-width: 640px) {
+  .y-fenetre--large { width: min(52rem, calc(100vw - 2rem)); }
+  .y-fenetre-pied { bottom: -2rem; margin: 2rem -2rem -2rem; padding: 1rem 2rem; }
+}
+@keyframes y-monte { from { opacity: 0; transform: translateY(24px); } }
+
+/* ---- Mouvement ---- */
+@keyframes y-fondu { from { opacity: 0; } }
+.y-fondu { animation: y-fondu var(--y-retour) linear; }
+.y-apparition[data-vu="non"] { opacity: 0; transform: translateY(18px); }
+.y-apparition[data-vu="oui"] {
+  transition: opacity var(--y-entree) linear, transform var(--y-entree) var(--y-arrivee);
+  transition-delay: calc(var(--rang, 0) * 55ms);
+}
+/* Cartes : elles se relèvent en arrivant à l'écran. */
+.y-releve[data-vu="non"] { transform: perspective(900px) translateY(64px) rotateX(-16deg) scale(.94); }
+.y-releve[data-vu="oui"] { transition-duration: calc(var(--y-entree) * 1.4); transition-delay: calc(var(--rang, 0) * 80ms); }
+[data-niveau="leger"] .y-apparition { transform: none; }
+/* La voiture entre en scène, sans jamais être masquée (LCP). */
+:root:not([data-niveau="leger"]) .y-entree-voiture { animation: y-entre-voiture calc(var(--y-entree) * 3) var(--y-arrivee); }
+@keyframes y-entre-voiture { from { transform: translateX(38%); } }
+
+.y-celebration { display: flex; align-items: center; gap: 1rem; }
+.y-celebration-signe { position: relative; flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: rgb(var(--y-succes)); animation: y-pose var(--y-entree) var(--y-arrivee); }
+.y-celebration-signe svg { position: relative; width: 100%; height: 100%; stroke: rgb(var(--y-surface)); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.y-celebration-signe path { stroke-dasharray: 1; animation: y-trace var(--y-entree) 160ms var(--y-passage) backwards; }
+/* Les méridiens du globe s'ouvrent autour du signe, une seule fois. */
+.y-celebration-signe i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgb(var(--y-lumiere)); opacity: 0; pointer-events: none; animation: y-onde calc(var(--y-celebration) * .7) var(--y-arrivee) both; }
+.y-celebration-signe i:nth-child(2) { animation-delay: calc(var(--y-celebration) * .12); }
+.y-celebration-signe i:nth-child(3) { animation-delay: calc(var(--y-celebration) * .24); }
+[data-niveau="leger"] .y-celebration-signe i { display: none; }
+@keyframes y-pose { from { transform: scale(.6); opacity: 0; } }
+@keyframes y-trace { from { stroke-dashoffset: 1; } }
+@keyframes y-onde { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+
+/* ---- Barre du site, menus et recherche ---- */
+/* Le flou est sur un calque à part : posé sur la barre, il piégerait les panneaux fixes qu'elle contient. */
+:root:not([data-niveau="leger"]) .y-barre { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root:not([data-niveau="leger"]) .y-barre::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(var(--y-surface) / .8); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); }
+.y-pastille { position: absolute; top: 1px; right: 0; min-width: 1.25rem; height: 1.25rem; padding-inline: .3rem; display: grid; place-content: center; border-radius: 1rem; background: rgb(var(--y-structure)); color: rgb(var(--y-sur-structure)); font-size: .75rem; font-weight: 650; line-height: 1; animation: y-pose var(--y-transition) var(--y-arrivee); }
+.y-mega { position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100vh - var(--y-haut, 4.5rem)); overflow-y: auto; overscroll-behavior: contain; background: rgb(var(--y-surface)); border-block: 1px solid rgb(var(--y-trait)); box-shadow: var(--y-plan-3); animation: y-descend var(--y-retour) var(--y-arrivee); }
+.y-tiroir { position: fixed; z-index: 61; overflow-y: auto; overscroll-behavior: contain; background: rgb(var(--y-surface)); color: rgb(var(--y-texte)); font-family: "Archivo", "Archivo repli", system-ui, sans-serif; box-shadow: var(--y-plan-3); }
+.y-tiroir--haut { inset: 0 0 auto; max-height: 100dvh; animation: y-descend var(--y-transition) var(--y-arrivee); }
+@media (max-width: 767px) { .y-tiroir--haut { height: 100dvh; } }
+.y-tiroir--cote { inset: 0 0 0 auto; width: min(24rem, 100vw); padding: .25rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); animation: y-glisse var(--y-transition) var(--y-arrivee); }
+.y-deplie summary { list-style: none; cursor: pointer; }
+.y-deplie summary::-webkit-details-marker { display: none; }
+.y-deplie summary svg { transition: transform var(--y-retour) var(--y-passage); }
+.y-deplie[open] summary svg { transform: rotate(180deg); }
+input[type="search"]::-webkit-search-cancel-button { display: none; }
+@keyframes y-descend { from { opacity: 0; transform: translateY(-10px); } }
+@keyframes y-glisse { from { transform: translateX(100%); } }
+
+/* Fenêtre, menu ou recherche ouverts : les boutons flottants s'effacent. */
+body[data-scroll-locked] .floating-actions { visibility: hidden; }
+
+/* ---- Catalogue ---- */
+.y-case { appearance: none; flex: none; width: 1.375rem; height: 1.375rem; border: 1.5px solid rgb(var(--y-contour)); border-radius: .375rem; background: rgb(var(--y-surface)) center / 1rem no-repeat; cursor: pointer; }
+.y-case:checked { border-color: rgb(var(--y-structure)); background-color: rgb(var(--y-structure)); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.2 3L13 4.5'/%3E%3C/svg%3E"); }
+.dark .y-case:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230C1B48' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.2 3L13 4.5'/%3E%3C/svg%3E"); }
+.y-outils { top: var(--y-haut, 4rem); }
+.y-colonne { top: calc(var(--y-haut, 4.5rem) + 1rem); max-height: calc(100vh - var(--y-haut, 4.5rem) - 2rem); }
+
+.y-rail { display: flex; gap: .5rem; overflow-x: auto; margin-inline: calc(-1 * var(--y-bord)); padding: .375rem var(--y-bord); scrollbar-width: none; scroll-snap-type: x proximity; }
+.y-rail::-webkit-scrollbar { display: none; }
+.y-rail-choix { flex: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1rem; border: 1px solid rgb(var(--y-contour)); border-radius: var(--y-rayon-commande); background: rgb(var(--y-surface)); color: rgb(var(--y-texte)); font-weight: 560; font-size: .9375rem; scroll-snap-align: center; }
+.y-rail-choix[aria-pressed="true"], .y-rail-choix[aria-current="page"] { background: rgb(var(--y-structure)); border-color: rgb(var(--y-structure)); color: rgb(var(--y-sur-structure)); }
+
+/* ---- Univers : un gabarit, une lumière par ambiance ---- */
+.y-univers { position: relative; overflow: hidden; isolation: isolate; color: #fff; background: #0C1B48; --masque: linear-gradient(90deg, transparent, #000 45%); }
+.y-univers-photo { position: absolute; z-index: -1; top: 0; right: 0; width: 58%; height: 100%; object-fit: cover; object-position: center; -webkit-mask-image: var(--masque); mask-image: var(--masque); }
+@media (min-width: 1100px) { .y-univers-photo { width: min(54%, 46rem); } }
+/* Objet 3D (Ultra) : il prend la place de la photo quand sa première image est prête. */
+.y-univers-photo { transition: opacity var(--y-entree) linear; }
+/* Rayon « vague » : même produit et même anneau liquide que sur l'accueil. */
+.y-univers[data-ambiance="vague"] { color: var(--encre); background: radial-gradient(60% 120% at 74% 50%, var(--centre), var(--bord)); }
+.y-univers[data-ambiance="vague"] .y-univers-photo { -webkit-mask-image: none; mask-image: none; right: 2%; }
+.y-univers[data-ambiance="vague"] .v-eclat { position: absolute; left: 50%; top: 48%; width: min(92%, 31rem); transform: translate(-50%, -50%); }
+.y-univers-mot { position: absolute; z-index: -1; right: 2%; top: 4%; font-weight: 900; font-stretch: 125%; font-size: clamp(3.5rem, 13vw, 12rem); line-height: .95; letter-spacing: -.03em; color: var(--lettres); opacity: .5; white-space: nowrap; }
+@media (max-width: 767px) { .y-univers[data-ambiance="vague"] .y-univers-photo { width: 44%; right: -5%; } .y-univers[data-ambiance="vague"] h1 + p { max-width: 54%; } .y-univers[data-ambiance="vague"] .v-eclat { width: 112%; left: 48%; top: 42%; } .y-univers-mot { top: auto; bottom: 2%; } }
+/* Lancement techno : nuit profonde, halo Glacier derrière l'objet. */
+.y-univers[data-ambiance="lancement"] { background: radial-gradient(60% 120% at 82% 45%, #24599a 0%, #0C1B48 52%, #050D24 100%); }
+.y-univers[data-ambiance="lancement"] .y-univers-photo { object-position: 50% 32%; }
+/* Studio : projecteur venu du haut. */
+.y-univers[data-ambiance="studio"] { background: conic-gradient(from 158deg at 34% -20%, #050D24 0deg, #17346f 22deg, #0a1737 46deg, #050D24 360deg); }
+/* Atelier : métal froid, trame de plan coté. */
+.y-univers[data-ambiance="atelier"] { background: repeating-linear-gradient(90deg, rgb(98 167 234 / .1) 0 1px, transparent 1px 2.5rem), repeating-linear-gradient(0deg, rgb(98 167 234 / .1) 0 1px, transparent 1px 2.5rem), #0A1638; }
+/* Showroom : sol qui reflète la lumière. */
+.y-univers[data-ambiance="showroom"] { background: linear-gradient(180deg, #050D24 0%, #071231 68%, #18386f 69%, #050D24 100%); }
+.y-univers[data-ambiance="showroom"] .y-univers-photo { width: 66%; object-position: 40% 60%; }
+.y-univers[data-ambiance="fete"] { background: linear-gradient(100deg, #0C1B48 30%, #1d4a8a); }
+.y-univers[data-ambiance="fete"] .y-univers-photo { object-position: 50% 62%; }
+/* Intérieur et douceur : lumière du jour, texte Navy. */
+.y-univers[data-ambiance="interieur"], .y-univers[data-ambiance="douceur"], .y-univers[data-ambiance="neutre"] { color: #0C1B48; }
+.y-univers[data-ambiance="interieur"] { background: linear-gradient(100deg, #F4F8FC 38%, #DCE6F0); }
+.y-univers[data-ambiance="douceur"] { background: radial-gradient(90% 160% at 0% 0%, #fff 20%, #DCEBFA 100%); }
+.y-univers[data-ambiance="neutre"] { background: #DCEBFA; }
+@media (max-width: 767px) { .y-univers { --masque: linear-gradient(90deg, transparent 8%, #000 70%); } }
+
+/* ---- Scène d'ouverture ---- */
+.y-scene { position: relative; overflow: hidden; isolation: isolate; background: var(--y-scene); }
+.y-globe { width: 100%; height: 100%; overflow: visible; }
+.y-globe .loin { stroke: rgb(255 255 255 / .55); }
+.y-globe .pres { stroke: #fff; }
+.dark .y-globe .loin { stroke: rgb(98 167 234 / .28); }
+.dark .y-globe .pres { stroke: rgb(98 167 234 / .8); }
+.y-ombre-sol { background: radial-gradient(closest-side, rgb(5 13 36 / .62), rgb(5 13 36 / .28) 55%, transparent); }
+
+/* ---- Moins d'animations demandé par l'appareil : tout est instantané ---- */
+html[data-mouvement="reduit"] { --y-retour: 1ms; --y-transition: 1ms; --y-entree: 1ms; --y-celebration: 1ms; }
+@media (prefers-reduced-motion: reduce) {
+  .y-page *, .y-voile, .y-fenetre, .y-tiroir, .y-mega, .y-pastille { animation: none !important; transition: none !important; }
+}

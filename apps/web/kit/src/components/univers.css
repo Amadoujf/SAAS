@@ -1,0 +1,69 @@
+/* Explorez nos univers : anneau de cartes en perspective. --d = place de la carte par rapport au centre. */
+.y-anneau { --carte: min(86vw, 30rem); --haut: max(calc(var(--carte) * 1.02), 21rem); --pas: 108%; --angle: 0deg; --recul: 0; position: relative; height: var(--haut); perspective: 1500px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.y-anneau-piste { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateX(var(--glisse, 0px)); transition: transform .5s var(--y-arrivee); }
+.y-anneau[data-saisi] .y-anneau-piste { transition: none; }
+.y-anneau-place { position: absolute; left: 50%; top: 0; width: var(--carte); height: var(--haut); margin-left: calc(var(--carte) / -2);
+  transform: translateX(calc(var(--d) * var(--pas))) translateZ(calc(var(--a) * var(--recul) * -1px)) rotateY(calc(var(--d) * var(--angle)));
+  z-index: calc(10 - var(--a)); transition: transform .8s cubic-bezier(.3, .9, .25, 1), opacity .5s linear, visibility 0s; }
+.y-anneau-place[data-vue="non"] { opacity: 0; visibility: hidden; transition: transform .8s cubic-bezier(.3, .9, .25, 1), opacity .35s linear, visibility 0s .8s; }
+.y-uni { position: relative; display: block; height: 100%; overflow: hidden; isolation: isolate; border-radius: 1.75rem; color: var(--encre); background: radial-gradient(90% 75% at 50% 38%, var(--centre), var(--bord)); box-shadow: calc(var(--d) * 14px) 22px 40px -18px rgb(5 13 36 / .5); transition: box-shadow .8s var(--y-arrivee); }
+.y-anneau-place[data-centre] .y-uni { box-shadow: calc(var(--mx, 0) * -22px) calc(26px + var(--my, 0) * -12px) 60px -18px rgb(5 13 36 / .6), 0 0 0 1px rgb(98 167 234 / .35); }
+.y-uni-mot { position: absolute; z-index: -2; left: 0; right: 0; top: 6%; text-align: center; white-space: nowrap; font-family: "Archivo", "Archivo repli", sans-serif; font-weight: 900; font-stretch: 125%; font-size: calc(var(--carte) * .17); line-height: .95; letter-spacing: -.03em; color: var(--lettres); -webkit-mask: linear-gradient(#000 35%, rgb(0 0 0 / .3)); mask: linear-gradient(#000 35%, rgb(0 0 0 / .3)); }
+.y-uni-photo { position: absolute; inset: 0; z-index: -1; }
+.y-uni-photo .v-eclat { position: absolute; left: 50%; top: 37%; width: 76%; transform: translate(-50%, -50%); transition: transform 1.1s var(--y-arrivee); }
+.y-uni-vue { width: 100%; height: 100%; object-fit: cover; object-position: 66% 20%; transition: transform 1.1s var(--y-arrivee); }
+.y-uni[data-vue] .y-uni-mot { z-index: 0; }
+.y-uni[data-vue]::before { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(180deg, rgb(58 38 112 / .5), transparent 40%, rgb(6 30 48 / .85)); }
+.y-uni-texte { z-index: 1; }
+.y-uni:not([data-vue])::after { content: ""; position: absolute; inset: 52% 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--bord) 94%, transparent) 42%, var(--bord)); }
+.y-anneau-place[data-centre] .v-objet img { animation: v-berce 6s ease-in-out infinite alternate; }
+html[data-niveau="leger"] .y-anneau .v-objet img { animation: none; }
+.y-uni-reflet { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(24rem circle at calc(50% + var(--mx, 0) * 50%) calc(50% + var(--my, 0) * 50%), rgb(255 255 255 / .24), transparent 62%); transition: opacity .3s linear; }
+.y-uni:focus-visible { outline: 3px solid rgb(var(--y-repere)); outline-offset: 4px; }
+@media (hover: hover) { .y-uni:hover .y-uni-vue { transform: scale(1.08); } .y-uni:hover .y-uni-photo .v-eclat { transform: translate(-50%, -53%) scale(1.07); } .y-uni:hover .y-uni-reflet { opacity: 1; } .y-uni:hover .y-uni-bouton svg { transform: translateX(5px); } }
+.y-uni-texte { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .875rem; align-items: center; padding: 1.25rem 1.375rem 1.375rem; }
+.y-uni-icone { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .875rem; background: rgb(255 255 255 / .16); border: 1px solid rgb(255 255 255 / .3); }
+.y-uni-icone svg { width: 1.375rem; height: 1.375rem; }
+.y-uni-suite { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .625rem 1rem; margin-top: .75rem; min-height: 2.75rem; }
+.y-uni-bouton { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding-inline: 1.125rem; border-radius: var(--y-rayon-commande); background: var(--bouton); color: var(--sur-bouton); font-weight: 700; }
+.y-uni-bouton svg { width: 1.125rem; height: 1.125rem; transition: transform .3s var(--y-arrivee); }
+/* Les textes de la carte du centre arrivent l'un après l'autre. */
+.y-uni-suite > * { transition: opacity .45s linear, transform .6s var(--y-arrivee); }
+.y-uni-suite > * + * { transition-delay: .12s; }
+.y-anneau-place:not([data-ouverte]) .y-uni-suite > * { opacity: 0; transform: translateY(14px); transition-delay: 0s; transition-duration: .2s; }
+
+.y-anneau-commandes { display: flex; align-items: center; justify-content: center; gap: .625rem; width: fit-content; max-width: 100%; margin: 1.5rem auto 0; padding: .375rem; border: 1px solid rgb(var(--y-trait)); border-radius: 2rem; background: rgb(var(--y-surface) / .7); }
+:root:not([data-niveau="leger"]) .y-anneau-commandes { backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); }
+.y-anneau-rond { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: rgb(var(--y-texte)); transition: background-color var(--y-retour) linear, transform var(--y-retour) var(--y-passage); }
+.y-anneau-rond svg { width: 1.25rem; height: 1.25rem; }
+.y-anneau-rond:active { transform: scale(.9); }
+@media (hover: hover) { .y-anneau-rond:hover { background: rgb(var(--y-lumiere) / .2); } }
+.y-anneau-points { display: flex; min-width: 0; }
+.y-anneau-point { display: grid; place-items: center; min-width: 1.5rem; height: 2.75rem; padding-inline: .25rem; }
+.y-anneau-point > span { display: block; width: .5rem; height: .5rem; border-radius: .5rem; overflow: hidden; background: rgb(var(--y-contour)); transition: width .4s var(--y-arrivee); }
+.y-anneau-point[aria-current] > span { width: 2.25rem; background: rgb(var(--y-contour) / .4); }
+.y-anneau-point i { display: block; height: 100%; border-radius: inherit; background: rgb(var(--y-structure)); transform-origin: left; }
+.y-anneau-point i.court { animation: y-anneau-remplit var(--duree) linear forwards; }
+@keyframes y-anneau-remplit { from { transform: scaleX(0); } }
+
+@media (max-width: 379px) { .y-anneau-commandes { gap: 0; } .y-anneau-point { min-width: 1.125rem; padding-inline: .125rem; } }
+
+/* Tablette : deux cartes, tournées l'une vers l'autre */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .y-anneau { --carte: calc((100vw - 2 * var(--y-bord) - 1.25rem) / 2); --haut: calc(var(--carte) * .9); --pas: calc(100% + 1.25rem); --angle: 0deg; }
+  .y-anneau-place { transform: translateX(calc((var(--d) - .5) * (100% + 1.25rem))) rotateY(calc((.5 - var(--d)) * 9deg)); }
+}
+/* Ordinateur : trois cartes, celle du centre en avant */
+@media (min-width: 1100px) {
+  .y-anneau { --carte: 40vw; --haut: 31vw; --pas: 78%; --angle: -24deg; --recul: 210; }
+  .y-uni { border-radius: 2rem; }
+  .y-uni-texte { padding: 1.5rem 1.75rem 1.75rem; }
+  .y-anneau-place[data-droite] .y-uni-texte { left: 24%; } /* le reste passe derrière la carte du centre */
+}
+@media (min-width: 1360px) { .y-anneau { --carte: min(36rem, 41vw); --haut: min(27rem, 31vw); --pas: 84%; } .y-anneau-place[data-droite] .y-uni-texte { left: 42%; } }
+/* Passage vers la page de la catégorie : la photo de la carte devient celle de l'en-tête. */
+.y-univers-photo { view-transition-name: photo-univers; }
+::view-transition-group(photo-univers) { animation-duration: .45s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+@media (prefers-reduced-motion: reduce) { .y-anneau *, .y-anneau-commandes * { transition: none !important; animation: none !important; } }
+html[data-mouvement="reduit"] :is(.y-anneau, .y-anneau-commandes) * { transition: none !important; animation: none !important; }
