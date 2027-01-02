@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { withTenant, getProductBySlugForTenant, resolveProductSizeGuide } from "@yamacommerce/database";
 import { resolveActiveTenant } from "@/lib/rendering/resolve-public-site";
@@ -31,6 +31,8 @@ export default async function ProductDetailPage(props: { params: Promise<{ slug:
   if (resolution.status === "suspended") return <PublicSiteSuspended tenantName={resolution.tenantName} />;
   if (resolution.status === "billing_suspended") return <PublicSiteBillingSuspended tenantName={resolution.tenantName} />;
   const { store } = resolution;
+  // Modèle « Vague » : la fiche du kit (/product/…), même produit.
+  if (store.layout === "vague") redirect(`/product/${params.slug}`);
   const product = await withTenant(store.tenantId, (tx) => getProductBySlugForTenant(tx, store.tenantId, params.slug, "PUBLISHED"));
   if (!product) notFound();
   const sizeGuide = await withTenant(store.tenantId, (tx) => resolveProductSizeGuide(tx, store.tenantId, product.id));

@@ -49,6 +49,11 @@ export interface KitProduit {
   is_new: boolean;
   has_variants: boolean;
   variants?: KitVariante[];
+  /** Nom de l'option principale à l'écran (« Capacité » dans le kit ; « Taille » quand les
+   *  variantes de la boutique sont des tailles). */
+  option_label?: string;
+  /** Teinte de la scène de la catégorie (mêmes couleurs qu'à l'accueil). */
+  scene_style?: string;
 }
 
 type ProduitBase = Awaited<ReturnType<typeof listProducts>>[number];
@@ -71,6 +76,10 @@ export function versKit(p: ProduitBase, stockParVariante: Map<string, number>): 
     size: attribut(v.attributes, "size", "taille", "pointure"),
     capacity: attribut(v.attributes, "capacity", "capacite", "capacité", "contenance"),
   }));
+  // Le kit choisit une option « capacité » puis une couleur : des tailles y prennent la
+  // place de la capacité (libellé « Taille »).
+  const tailles = !variantes.some((v) => v.capacity) && variantes.some((v) => v.size);
+  if (tailles) for (const v of variantes) v.capacity = v.size;
   const price = variantes.length ? Math.min(...variantes.map((v) => v.price)) : p.basePrice;
   const stock = variantes.reduce((s, v) => s + v.stock, 0);
   const specs: Record<string, string> = {};
@@ -92,6 +101,7 @@ export function versKit(p: ProduitBase, stockParVariante: Map<string, number>): 
     is_new: Date.now() - p.createdAt.getTime() < TRENTE_JOURS,
     has_variants: variantes.length > 1,
     ...(variantes.length > 1 ? { variants: variantes } : {}),
+    ...(tailles ? { option_label: "Taille" } : {}),
   };
 }
 

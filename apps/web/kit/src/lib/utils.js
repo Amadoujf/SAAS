@@ -1,4 +1,5 @@
 import { nomCapacite, nomCouleur } from "./options";
+import { boutique } from "../data/boutique";
 import { clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -149,7 +150,7 @@ export function generateWhatsAppLink(phone, message) {
 
 // Generate order message for WhatsApp
 export function generateOrderMessage(items, total, shipping) {
-  let message = "🛒 *Nouvelle Commande - Ma Marque*\n\n";
+  let message = `🛒 *Nouvelle Commande - ${boutique().nom}*\n\n`;
   message += "*Produits:*\n";
   
   if (Array.isArray(items)) {

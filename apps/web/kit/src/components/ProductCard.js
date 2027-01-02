@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from "react";
+import { boutique } from "../data/boutique";
 import { Link } from "../lib/routeur";
 import { Calendar, Eye, Heart, MessageCircle, Phone, Star } from "lucide-react";
 import { calculateDiscount, cn, getPriceRange, isFlashActive } from "../lib/utils";
@@ -12,7 +13,7 @@ import BoutonPanier from "../design/composants/BoutonPanier";
 import { Disponibilite, PhotoProduit, Prix } from "../design/composants/Produit";
 
 const ApercuRapide = lazy(() => import("./ApercuRapide"));
-const TELEPHONE = "000000000";
+// Numéros de la boutique (réglages Y-COM), voir data/boutique.js.
 
 export const aDesOptions = (p) => Boolean(p.has_variants || p.colors?.length > 1 || p.sizes?.length > 1);
 
@@ -29,14 +30,14 @@ function ActionsAutomobile({ product, large }) {
   const bouton = "min-w-11 flex-1 !px-2 !min-h-11";
   return (
     <div className="flex gap-1.5">
-      <a href={`https://wa.me/${TELEPHONE}?text=${encodeURIComponent(`Bonjour, je suis intéressé par : ${product.name}`)}`} target="_blank" rel="noopener noreferrer"
+      {boutique().whatsapp && (<a href={`https://wa.me/${boutique().whatsapp}?text=${encodeURIComponent(`Bonjour, je suis intéressé par : ${product.name}`)}`} target="_blank" rel="noopener noreferrer"
         className={cn("y-bouton y-bouton--principal y-focus", bouton)} aria-label={`WhatsApp : ${product.name}`} data-testid={`whatsapp-btn-${product.product_id}`}>
         <MessageCircle aria-hidden="true" /><span className={texte}>WhatsApp</span>
-      </a>
+      </a>)}
       <Link to={`/product/${product.product_id}`} className={cn("y-bouton y-bouton--contour y-focus", bouton)} aria-label={`Demander une visite : ${product.name}`} data-testid={`visit-btn-${product.product_id}`}>
         <Calendar aria-hidden="true" /><span className={texte}>Visite</span>
       </Link>
-      <a href={`tel:+${TELEPHONE}`} className="y-bouton y-bouton--contour y-focus !min-h-11 min-w-11 !px-2" aria-label="Appeler la boutique" data-testid={`call-btn-${product.product_id}`}><Phone aria-hidden="true" /></a>
+      {boutique().telephone && (<a href={`tel:${boutique().telephone}`} className="y-bouton y-bouton--contour y-focus !min-h-11 min-w-11 !px-2" aria-label="Appeler la boutique" data-testid={`call-btn-${product.product_id}`}><Phone aria-hidden="true" /></a>)}
     </div>
   );
 }

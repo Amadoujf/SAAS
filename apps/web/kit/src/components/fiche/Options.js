@@ -13,7 +13,7 @@ export default function Options({ produit, choix, onChoix }) {
     const capacites = capacitesDe(produit); const couleurs = couleursDe(produit, variante?.capacity);
     return (
       <div data-options="variante" className="grid gap-5">
-        {capacites.length > 0 && <Choix libelle={titre("Capacité", nomCapacite(variante?.capacity))} valeur={variante?.capacity} className="f-options"
+        {capacites.length > 0 && <Choix libelle={titre(produit.option_label || "Capacité", nomCapacite(variante?.capacity))} valeur={variante?.capacity} className="f-options"
           onChange={(c) => onChoix({ variante: choisirVariante(produit, c, variante?.color) })}
           options={capacites.map((c) => ({ valeur: c, libelle: <><b>{nomCapacite(c)}</b><small>{formatPrice(choisirVariante(produit, c, variante?.color).price || produit.price)}</small></> }))} />}
         {couleurs.length > 0 && <Choix libelle={titre("Couleur", nomCouleur(variante?.color))} valeur={variante?.color} className="f-options"

@@ -1,15 +1,16 @@
 import { useState } from "react";
+import { boutique } from "../data/boutique";
 import { Share2, Facebook, Twitter, Link2, MessageCircle, Check } from "lucide-react";
 import { toast } from "sonner";
 
-const SITE_URL = "https://example.com";
+// Adresse et nom de la boutique (réglages Y-COM), voir data/boutique.js.
 
 export default function ShareButtons({ product }) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(false);
 
-  const productUrl = `${SITE_URL}/product/${product.product_id}`;
-  const text = `${product.name} - ${product.short_description || ""} | Ma Marque`;
+  const productUrl = `${boutique().site || window.location.origin}/product/${product.product_id}`;
+  const text = `${product.name} - ${product.short_description || ""} | ${boutique().nom}`;
 
   const shareLinks = [
     {

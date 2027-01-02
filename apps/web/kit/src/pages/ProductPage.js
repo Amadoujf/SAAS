@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { boutique } from "../data/boutique";
 import { Link, useParams } from "../lib/routeur";
 import axios from "axios";
 import { Car, ChevronRight, CreditCard, Heart, MessageCircle, RotateCcw, ShieldCheck, TrendingDown, Truck } from "lucide-react";
@@ -31,7 +32,7 @@ import "../components/hero/vague.css";
 import "../components/fiche/fiche.css";
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
-const WHATSAPP = "000000000";
+// Numéro et nom : ceux de la boutique (réglages Y-COM), voir data/boutique.js.
 const QUANTITE_MAX = 99; // pour un article sur commande, sans stock compté
 
 const contient = (texte, ...mots) => mots.some((m) => (texte || "").toLowerCase().includes(m));
@@ -66,13 +67,14 @@ const Ligne = ({ icone: Icone, titre, children }) => <li><Icone aria-hidden="tru
 function Assurances({ produit, quantite, volumineux }) {
   return (
     <ul className="f-assurances">
+      {/* Conditions réelles de la boutique (réglages Y-COM) : rien n'est promis sans être configuré. */}
       <Ligne icone={Truck} titre="Livraison">
         <p>{produit.is_on_order ? `Article sur commande${produit.order_delivery_days ? ` : environ ${produit.order_delivery_days} jours` : ""}, puis livraison.`
-          : volumineux ? "Sous 2 à 5 jours après confirmation. Montage et installation possibles sur demande." : "24 à 48 h à Dakar, 3 à 5 jours en région."}</p>
+          : boutique().livraison.length ? boutique().livraison.join(" · ") : "Délais et frais confirmés à la commande."}</p>
         <div className="mt-2"><DeliveryEstimate items={[{ product_id: produit.product_id, quantity: quantite }]} /></div>
       </Ligne>
-      <Ligne icone={CreditCard} titre="Paiement"><p>Wave, Orange Money, Free Money, carte bancaire, ou en espèces à la livraison.</p></Ligne>
-      {!volumineux && <Ligne icone={RotateCcw} titre="Retours"><p>7 jours pour retourner votre produit.</p></Ligne>}
+      {boutique().paiements.length > 0 && <Ligne icone={CreditCard} titre="Paiement"><p>{boutique().paiements.join(", ")}.</p></Ligne>}
+      {!volumineux && boutique().retours && <Ligne icone={RotateCcw} titre="Retours"><p>{boutique().retours} <Link to="/conditions-generales" className="underline">Conditions</Link></p></Ligne>}
     </ul>
   );
 }
@@ -103,7 +105,7 @@ function Fiche({ produit }) {
   const [barre, setBarre] = useState(false);
   const principal = useRef(null);
 
-  const cle = STYLE_DE[produit.category] || "tech";
+  const cle = STYLE_DE[produit.category] || produit.scene_style || "tech";
   useEnteteScene(style(cle).encre);
   const { variante } = choix;
   const avecOptions = variantesDe(produit).length > 0;
@@ -140,11 +142,11 @@ function Fiche({ produit }) {
   };
   const option = [nomCapacite(variante?.capacity), nomCouleur(variante?.color || choix.couleur), choix.taille && `Taille ${choix.taille}`].filter(Boolean).join(", ");
   const lien = `${window.location.origin}/product/${produit.product_id}`;
-  const messageWhatsApp = vehicule ? `Bonjour Ma Marque, je suis intéressé par le véhicule *${produit.name}* (${enFrancs(prix)}). Pouvez-vous me renseigner ?`
+  const messageWhatsApp = vehicule ? `Bonjour ${boutique().nom}, je suis intéressé par le véhicule *${produit.name}* (${enFrancs(prix)}). Pouvez-vous me renseigner ?`
     : generateOrderMessage([{ name: option ? `${produit.name}, ${option}` : produit.name, price: prix, quantity: quantite }], prix * quantite, null);
-  const action = vehicule && !dedouane ? { type: "prix-rendu", lien: generateWhatsAppLink(WHATSAPP, `Bonjour Ma Marque,\n\nJe souhaite obtenir le *prix rendu à Dakar* (dédouanement et transport inclus) pour ce véhicule :\n\n• Véhicule : ${produit.name}\n• Prix affiché : ${enFrancs(prix)} (hors dédouanement)\n• Lien : ${lien}\n\nMerci de me communiquer le montant exact.`) }
+  const action = vehicule && !dedouane ? { type: "prix-rendu", lien: generateWhatsAppLink(boutique().whatsapp, `Bonjour ${boutique().nom},\n\nJe souhaite obtenir le *prix rendu à Dakar* (dédouanement et transport inclus) pour ce véhicule :\n\n• Véhicule : ${produit.name}\n• Prix affiché : ${enFrancs(prix)} (hors dédouanement)\n• Lien : ${lien}\n\nMerci de me communiquer le montant exact.`) }
     : rendezVous ? { type: "visite", vehicule, visiter: () => setFenetre("visite") }
-      : !produit.is_on_order && stock <= 0 ? { type: "prevenir", prevenir: () => setFenetre("stock") }
+      : !produit.is_on_order && stock <= 0 ? (boutique().alertes ? { type: "prevenir", prevenir: () => setFenetre("stock") } : { type: "epuise" })
         : { type: "panier", surCommande: produit.is_on_order, panier: { ajouter, source: "[data-photo-principale] img", article: { nom: produit.name, image: variante?.image || photos[0].src, quantite } } };
   const notePrix = vehicule && (dedouane ? "Prix du véhicule, dédouané" : "Prix du véhicule, hors dédouanement");
   const fond = sombre ? "#050d24" : "#f4f8fc";
@@ -189,8 +191,8 @@ function Fiche({ produit }) {
 
               <div className="f-secondaires">
                 <button type="button" onClick={() => toggleWishlist(produit.product_id)} disabled={favoriEnCours} aria-pressed={favori} className="y-focus" data-testid="wishlist-btn"><Heart className={favori ? "fill-current text-erreur" : undefined} aria-hidden="true" />{favori ? "Dans vos favoris" : "Favoris"}</button>
-                <a href={generateWhatsAppLink(WHATSAPP, messageWhatsApp)} target="_blank" rel="noopener noreferrer" className="y-focus" data-testid={vehicule ? "vehicle-whatsapp-btn" : "whatsapp-order-btn"}><MessageCircle aria-hidden="true" />{rendezVous ? "WhatsApp" : "Commander par WhatsApp"}</a>
-                {!rendezVous && action.type === "panier" && <button type="button" onClick={() => setFenetre("prix")} className="y-focus" data-testid="price-alert-btn"><TrendingDown aria-hidden="true" />Alerte prix</button>}
+                {boutique().whatsapp && <a href={generateWhatsAppLink(boutique().whatsapp, messageWhatsApp)} target="_blank" rel="noopener noreferrer" className="y-focus" data-testid={vehicule ? "vehicle-whatsapp-btn" : "whatsapp-order-btn"}><MessageCircle aria-hidden="true" />{rendezVous ? "WhatsApp" : "Commander par WhatsApp"}</a>}
+                {!rendezVous && action.type === "panier" && boutique().alertes && <button type="button" onClick={() => setFenetre("prix")} className="y-focus" data-testid="price-alert-btn"><TrendingDown aria-hidden="true" />Alerte prix</button>}
                 <ShareButtons product={produit} />
               </div>
 
